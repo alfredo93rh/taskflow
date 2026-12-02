@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device, initial-scale1.0">
+    <meta name="description" content="Taskflow: gestor de tareas sencillo">
+    <title>Taskflow - Gestor de Tareas</title>
+<head>    
+<body>
+
+
+    <header>
+        <h1>Taskflow</h1>
+        <p>Organiza tus tareas del día</p>
+    </header>
+
+    <main>  
+        <section>
+            <h2>AñadirTarea</h2>
+            <form id="form-tarea">
+                <label for="input-tarea">Nueva tarea</label>
+                <input
+                type="text"
+                id="input-tarea"
+                name="tarea"
+                placeholder="Ej: Regar las plantas"
+                maxlength="100"
+                autocpmplete="off"
+                required
+                >
+                <button type="submit">Añadir</button>
+            <form>
+        </section>
+
+        <nav>
+            <h2>Filtrar tareas</h2>
+            <button type="button" id="filtro-todas">Todas</button>
+            <button type="button" id="filtro-pendientes">Pendientes</button>
+            <button type="button" id="filtro-completadas">Completadas</button>
+        </nav>
+
+        <section>
+            <h2>Mis tareas</h2>
+            <ul id="lista-tareas">
+                <!-- Aqui es donde javascript va a meter las tareas escritas -->
+            </ul>
+            <p id="mensaje-vacio">No hay tareas pendientes. Añade una nueva tarea.</p>
+        </section>
+    
+    <main>   
+
+    <aside>
+       <h2>Estadísticas</h2>
+       <p>Total: <span id="stat-total">0</span></p>
+       <p>Pendientes: <span id="stat-pendientes">0</span></p>
+       <p>Completadas: <span id="stat-completadas">0</span></p>
+    </aside>    
+
+    <footer>
+        <p>Hecho por Alfredo Ramírez.</p>
+    </footer>
+
+    <template id="plantilla-tarea">
+        <li class="tarea">
+            <label class="tarea-etiqueta">
+                <input type="checkbox" class="tarea-check">
+                <span class="tarea-texto">Texto de la tarea</span>
+            </label>
+            <button type="button" class="tarea-eliminar">Eliminar</button>
+        </li>
+    </template>
+<body>
+</html>
