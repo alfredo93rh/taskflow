@@ -14,8 +14,39 @@
         <p>Organiza tus tareas del día</p>
     </header>
 
-    <main>
-      <!-- formulario, filtros lista de tareas -->
+    <main>  
+        <section>
+            <h2>AñadirTarea</h2>
+            <form id="form-tarea">
+                <label for="input-tarea">Nueva tarea</label>
+                <input
+                type="text"
+                id="input-tarea"
+                name="tarea"
+                placeholder="Ej: Regar las plantas"
+                maxlength="100"
+                autocpmplete="off"
+                required
+                >
+                <button type="submit">Añadir</button>
+            <form>
+        </section>
+
+        <nav>
+            <h2>Filtrar tareas</h2>
+            <button type="button" id="filtro-todas">Todas</button>
+            <button type="button" id="filtro-pendientes">Pendientes</button>
+            <button type="button" id="filtro-completadas">Completadas</button>
+        </nav>
+
+        <section>
+            <h2>Mis tareas</h2>
+            <ul id="lista-tareas">
+                <!-- Aqui es donde javascript va a meter las tareas escritas -->
+            </ul>
+            <p id="mensaje-vacio">No hay tareas pendientes. Añade una nueva tarea.</p>
+        </section>
+    
     <main>   
 
     <aside>
@@ -27,4 +58,3 @@
     </footer>
 <body>
 </html>
-       
