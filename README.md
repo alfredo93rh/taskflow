@@ -48,3 +48,5 @@ taskflow/
 ## Autor
 
 Alfredo Ramírez Herrero · [alfredo93rh](https://github.com/alfredo93rh)
+
+Proyecto realizado como parte de mi formación en desarrollo web
