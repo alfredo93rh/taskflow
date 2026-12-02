@@ -50,11 +50,24 @@
     <main>   
 
     <aside>
-        <!-- panel de estadísticas -->
+       <h2>Estadísticas</h2>
+       <p>Total: <span id="stat-total">0</span></p>
+       <p>Pendientes: <span id="stat-pendientes">0</span></p>
+       <p>Completadas: <span id="stat-completadas">0</span></p>
     </aside>    
 
     <footer>
         <p>Hecho por Alfredo Ramírez.</p>
     </footer>
+
+    <template id="plantilla-tarea">
+        <li class="tarea">
+            <label class="tarea-etiqueta">
+                <input type="checkbox" class="tarea-check">
+                <span class="tarea-texto">Texto de la tarea</span>
+            </label>
+            <button type="button" class="tarea-eliminar">Eliminar</button>
+        </li>
+    </template>
 <body>
 </html>
