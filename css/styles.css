@@ -1,0 +1,47 @@
+/* ===== VARIABLES ===== */
+:root {
+  /* Colores */
+  --color-primario: #4f46e5;      /* morado-azul: botones principales */
+  --color-primario-hover: #4338ca;/* un poco más oscuro al pasar el ratón */
+  --color-fondo: #f5f5f7;         /* gris muy claro para el fondo */
+  --color-superficie: #ffffff;    /* blanco para tarjetas y paneles */
+  --color-texto: #1f2937;         /* gris oscuro para el texto */
+  --color-texto-suave: #6b7280;   /* gris medio para textos secundarios */
+  --color-borde: #e5e7eb;         /* gris para bordes */
+  --color-exito: #16a34a;         /* verde: tareas completadas */
+  --color-peligro: #dc2626;       /* rojo: botón eliminar */
+
+  /* Tipografía */
+  --fuente: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --texto-pequeno: 0.875rem;
+  --texto-normal: 1rem;
+  --texto-grande: 1.5rem;
+
+  /* Espaciados */
+  --espacio-xs: 0.25rem;
+  --espacio-s: 0.5rem;
+  --espacio-m: 1rem;
+  --espacio-l: 1.5rem;
+  --espacio-xl: 2rem;
+
+  /* Otros */
+  --radio: 8px;                   /* esquinas redondeadas */
+  --sombra: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* ===== BASE ===== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--fuente);
+  font-size: var(--texto-normal);
+  color: var(--color-texto);
+  background-color: var(--color-fondo);
+  line-height: 1.5;
+}
