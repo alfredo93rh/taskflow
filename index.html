@@ -1,63 +1,62 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Taskflow: gestor de tareas sencillo">
     <title>Taskflow - Gestor de Tareas</title>
     <link rel="stylesheet" href="css/styles.css">
 </head>
+
 <body>
 
-
-    <header>
+    <header class="cabecera">
         <h1>Taskflow</h1>
         <p>Organiza tus tareas del día</p>
     </header>
 
-    <main>  
-        <section>
-            <h2>Añadir Tarea</h2>
-            <form id="form-tarea">
-                <label for="input-tarea">Nueva tarea</label>
-                <input
-                type="text"
-                id="input-tarea"
-                name="tarea"
-                placeholder="Ej: Regar las plantas"
-                maxlength="100"
-                autocomplete="off"
-                required
-                >
-                <button type="submit">Añadir</button>
-            </section>form>
-        </section>
+    <div class="contenedor">
 
-        <nav>
-            <h2>Filtrar tareas</h2>
-            <button type="button" id="filtro-todas">Todas</button>
-            <button type="button" id="filtro-pendientes">Pendientes</button>
-            <button type="button" id="filtro-completadas">Completadas</button>
-        </nav>
+        <main class="principal">
+            <section class="tarjeta">
+                <h2>Añadir tarea</h2>
+                <form id="form-tarea" class="formulario">
+                    <label for="input-tarea">Nueva tarea</label>
+                    <input type="text" id="input-tarea" name="tarea" placeholder="Ej: Regar las plantas" maxlength="100"
+                        autocomplete="off" required>
+                    <button type="submit">Añadir</button>
+                </form>
+            </section>
 
-        <section>
-            <h2>Mis tareas</h2>
-            <ul id="lista-tareas">
-                <!-- Aqui es donde javascript va a meter las tareas escritas -->
-            </ul>
-            <p id="mensaje-vacio">No hay tareas pendientes. Añade una nueva tarea.</p>
-        </section>
-    
-    </main>   
+            <nav class="tarjeta">
+                <h2>Filtrar tareas</h2>
+                <div class="filtros">
+                    <button type="button" id="filtro-todas">Todas</button>
+                    <button type="button" id="filtro-pendientes">Pendientes</button>
+                    <button type="button" id="filtro-completadas">Completadas</button>
+                </div>
+            </nav>
 
-    <aside>
-       <h2>Estadísticas</h2>
-       <p>Total: <span id="stat-total">0</span></p>
-       <p>Pendientes: <span id="stat-pendientes">0</span></p>
-       <p>Completadas: <span id="stat-completadas">0</span></p>
-    </aside>    
+            <section class="tarjeta">
+                <h2>Mis tareas</h2>
+                <ul id="lista-tareas">
+                    <!-- Aquí es donde JavaScript va a meter las tareas -->
+                </ul>
+                <p id="mensaje-vacio">No hay tareas pendientes. Añade una nueva tarea.</p>
+            </section>
+        </main>
 
-    <footer>
+        <aside class="tarjeta estadisticas">
+            <h2>Estadísticas</h2>
+            <p>Total: <span id="stat-total">0</span></p>
+            <p>Pendientes: <span id="stat-pendientes">0</span></p>
+            <p>Completadas: <span id="stat-completadas">0</span></p>
+        </aside>
+
+    </div>
+
+    <footer class="pie">
         <p>Hecho por Alfredo Ramírez.</p>
     </footer>
 
@@ -70,5 +69,7 @@
             <button type="button" class="tarea-eliminar">Eliminar</button>
         </li>
     </template>
+
 </body>
+
 </html>
