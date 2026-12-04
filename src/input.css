@@ -12,3 +12,17 @@
   --color-exito: #16a34a;
   --color-peligro: #dc2626;
 }
+
+@layer base {
+  /* Manita del ratón en todos los botones */
+  button {
+    cursor: pointer;
+  }
+
+  /* Contorno morado al llegar con la tecla Tab */
+  button:focus-visible,
+  input[type="checkbox"]:focus-visible {
+    outline: 2px solid var(--color-primario);
+    outline-offset: 2px;
+  }
+}
