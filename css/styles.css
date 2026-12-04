@@ -152,3 +152,103 @@ body {
 #mensaje-vacio {
     color: var(--color-texto-suave);
 }
+/* ===== CONTROLES: BASE ===== */
+button,
+input {
+  font: inherit;               /* usar la misma letra que el resto de la página */
+}
+
+button {
+  cursor: pointer;             /* la manita al pasar el ratón */
+  border: none;
+  border-radius: var(--radio);
+  padding: var(--espacio-s) var(--espacio-m);
+}
+
+/* ===== CAJA DE TEXTO ===== */
+.formulario input {
+  padding: var(--espacio-s) var(--espacio-m);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background-color: var(--color-fondo);
+}
+
+/* ===== BOTÓN PRINCIPAL (Añadir) ===== */
+.formulario button {
+  background-color: var(--color-primario);
+  color: white;
+  font-weight: 600;
+}
+
+/* ===== BOTONES DE FILTRO ===== */
+.filtros button {
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde);
+}
+
+/* El filtro seleccionado */
+.filtros button.activo {
+  background-color: var(--color-primario);
+  color: white;
+  border-color: var(--color-primario);
+}
+
+/* ===== CADA TAREA ===== */
+.tarea {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;   /* texto a la izquierda, botón a la derecha */
+  gap: var(--espacio-m);
+  padding: var(--espacio-m) 0;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.tarea:last-child {
+  border-bottom: none;              /* la última tarea sin línea debajo */
+}
+
+.tarea-etiqueta {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-s);
+  flex: 1;
+  cursor: pointer;
+}
+
+.tarea-check {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--color-exito); /* color de la casilla marcada */
+  cursor: pointer;
+}
+
+/* Tarea completada: texto tachado y más apagado */
+.tarea.completada .tarea-texto {
+  text-decoration: line-through;
+  color: var(--color-texto-suave);
+}
+
+/* Botón eliminar: discreto, en rojo */
+.tarea-eliminar {
+  background-color: transparent;
+  color: var(--color-peligro);
+  font-size: var(--texto-pequeno);
+}
+
+/* ===== ESTADÍSTICAS ===== */
+.estadisticas p {
+  display: flex;
+  justify-content: space-between;   /* etiqueta a la izquierda, número a la derecha */
+  padding: var(--espacio-s) 0;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.estadisticas p:last-child {
+  border-bottom: none;
+}
+
+.estadisticas span {
+  font-weight: 700;
+  color: var(--color-primario);
+}

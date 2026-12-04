@@ -32,7 +32,7 @@
             <nav class="tarjeta">
                 <h2>Filtrar tareas</h2>
                 <div class="filtros">
-                    <button type="button" id="filtro-todas">Todas</button>
+                    <button type="button" id="filtro-todas" class="activo">Todas</button>
                     <button type="button" id="filtro-pendientes">Pendientes</button>
                     <button type="button" id="filtro-completadas">Completadas</button>
                 </div>
@@ -41,7 +41,21 @@
             <section class="tarjeta">
                 <h2>Mis tareas</h2>
                 <ul id="lista-tareas">
-                    <!-- Aquí es donde JavaScript va a meter las tareas -->
+                    <!-- EJEMPLOS TEMPORALES: borrar al terminar la fase 3 -->
+                    <li class="tarea">
+                        <label class="tarea-etiqueta">
+                            <input type="checkbox" class="tarea-check">
+                            <span class="tarea-texto">Regar las plantas</span>
+                        </label>
+                        <button type="button" class="tarea-eliminar">Eliminar</button>
+                    </li>
+                    <li class="tarea completada">
+                        <label class="tarea-etiqueta">
+                            <input type="checkbox" class="tarea-check" checked>
+                            <span class="tarea-texto">Comprar pan</span>
+                        </label>
+                        <button type="button" class="tarea-eliminar">Eliminar</button>
+                    </li>
                 </ul>
                 <p id="mensaje-vacio">No hay tareas pendientes. Añade una nueva tarea.</p>
             </section>
