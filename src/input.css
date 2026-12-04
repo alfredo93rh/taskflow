@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @source "../index.html";
+@source "../js";
 
 @theme {
   --color-primario: #4f46e5;
@@ -11,6 +12,20 @@
   --color-borde: #e5e7eb;
   --color-exito: #16a34a;
   --color-peligro: #dc2626;
+
+  /* Animación para las tareas nuevas */
+  --animate-aparecer: aparecer 0.3s ease-out;
+
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }
 
 @layer base {
