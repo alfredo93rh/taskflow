@@ -359,10 +359,16 @@ button:focus-visible,
 /* ===== RESPONSIVE: MÓVILES PEQUEÑOS (480px o menos) ===== */
 @media (max-width: 480px) {
 
-    /* Los tres filtros se reparten el ancho a partes iguales */
-    .filtros button {
-        flex: 1;
-    }
+    /* Los tres filtros en una sola fila, repartiendo el ancho */
+  .filtros {
+    flex-wrap: nowrap;           /* prohibido bajar de línea */
+  }
+
+  .filtros button {
+    flex: 1;
+    padding-left: var(--espacio-s);   /* menos relleno a los lados para que quepan */
+    padding-right: var(--espacio-s);
+  }
 
     /* El botón Añadir ocupa toda la fila, debajo de la caja de texto */
     .formulario button {
