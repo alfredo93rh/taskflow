@@ -7,6 +7,7 @@
     <meta name="description" content="Taskflow: gestor de tareas sencillo">
     <title>Taskflow - Gestor de Tareas</title>
     <link rel="stylesheet" href="css/output.css">
+    <script src="js/app.js" defer></script>
 </head>
 
 <body class="bg-fondo text-texto font-sans leading-normal">
@@ -63,9 +64,12 @@
         <aside class="bg-superficie rounded-lg shadow-md p-4 md:p-6 md:w-64">
             <h2 class="text-xl font-bold mb-4">Estadísticas</h2>
             <div class="divide-y divide-borde">
-                <p class="flex justify-between py-2">Total: <span id="stat-total" class="font-bold text-primario">0</span></p>
-                <p class="flex justify-between py-2">Pendientes: <span id="stat-pendientes" class="font-bold text-primario">0</span></p>
-                <p class="flex justify-between py-2">Completadas: <span id="stat-completadas" class="font-bold text-primario">0</span></p>
+                <p class="flex justify-between py-2">Total: <span id="stat-total"
+                        class="font-bold text-primario">0</span></p>
+                <p class="flex justify-between py-2">Pendientes: <span id="stat-pendientes"
+                        class="font-bold text-primario">0</span></p>
+                <p class="flex justify-between py-2">Completadas: <span id="stat-completadas"
+                        class="font-bold text-primario">0</span></p>
             </div>
         </aside>
 
@@ -79,7 +83,8 @@
         <li class="tarea flex items-center justify-between gap-4 py-4 transition hover:bg-fondo">
             <label class="tarea-etiqueta flex flex-1 items-center gap-2 cursor-pointer">
                 <input type="checkbox" class="tarea-check peer size-4.5 accent-exito cursor-pointer">
-                <span class="tarea-texto peer-checked:line-through peer-checked:text-texto-suave">Texto de la tarea</span>
+                <span class="tarea-texto peer-checked:line-through peer-checked:text-texto-suave">Texto de la
+                    tarea</span>
             </label>
             <button type="button"
                 class="tarea-eliminar px-4 py-2 rounded-lg text-sm text-peligro transition hover:bg-red-100">
