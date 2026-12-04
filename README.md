@@ -1,37 +1,44 @@
 # Taskflow
 
-Aplicación web para gestionar tareas: añadir, completar, filtrar y consultar estadísticas en tiempo real.
+Aplicación web para gestionar tareas: añadir, completar, eliminar, filtrar por estado, asignar prioridades y consultar estadísticas en tiempo real.
 
-> Estado del proyecto: en desarrollo.
+**Demo en vivo:** [https://taskflow-alfredo93rh.vercel.app](https://taskflow-alfredo93rh.vercel.app)
 
-## Características previstas
+> Estado del proyecto: terminado.
 
-- Añadir tareas mediante un formulario.
-- Marcar tareas como pendientes o completadas.
+## Características
+
+- Añadir tareas mediante un formulario, con prioridad alta, media o baja.
+- Tareas ordenadas automáticamente por prioridad.
+- Marcar tareas como completadas (se muestran tachadas) y eliminarlas.
 - Filtrar por todas, pendientes o completadas.
-- Panel lateral con estadísticas en tiempo real.
-- Datos guardados en el navegador (LocalStorage).
-- Diseño adaptado a móvil (responsive).
+- Panel de estadísticas actualizado en tiempo real.
+- Datos guardados en el navegador con LocalStorage: no se pierden al cerrar la página.
+- Diseño adaptado a móvil y escritorio (responsive, *mobile first*).
+- Accesible: uso completo con teclado, foco visible, atributos ARIA y avisos para lectores de pantalla.
+- Animaciones suaves que respetan la preferencia del sistema de reducir movimiento.
+- Protección contra inyección de código (XSS) al mostrar el texto de las tareas.
 
 ## Tecnologías
 
-- HTML5
+- HTML5 semántico
 - Tailwind CSS v4
-- JavaScript
+- JavaScript (sin librerías)
 - Node.js y npm (para compilar Tailwind)
-- Git y GitHub
-- Vercel (despliegue)
+- Git y GitHub (control de versiones, ramas y Pull Requests)
+- Vercel (despliegue automático)
 
 ## Estructura del proyecto
 
 ```
 taskflow/
 ├── index.html          # Página principal (estructura y clases de Tailwind)
+├── js/
+│   └── app.js          # Lógica de la aplicación
 ├── src/
-│   └── input.css       # Entrada de Tailwind: colores propios y estilos base
+│   └── input.css       # Entrada de Tailwind: colores, animaciones y estilos base
 ├── css/
 │   └── output.css      # CSS generado por Tailwind (no editar a mano)
-├── js/                 # Lógica de la aplicación (fase 4)
 ├── package.json        # Dependencias y comandos del proyecto
 ├── package-lock.json   # Versiones exactas instaladas
 ├── .gitignore
@@ -60,10 +67,22 @@ Requisitos: [Node.js](https://nodejs.org) (versión LTS) y Git.
    ```
 5. Abre `index.html` en el navegador.
 
-Los estilos se escriben como clases de Tailwind directamente en `index.html`. Los colores propios están definidos en `src/input.css`. El archivo `css/output.css` se genera automáticamente cada vez que guardas: no se edita a mano.
+Los estilos se escriben como clases de Tailwind en `index.html` y `js/app.js`. Los colores propios y la animación están en `src/input.css`. El archivo `css/output.css` se genera automáticamente: no se edita a mano.
 
 > En Windows, si `npm` da un error de "ejecución de scripts deshabilitada", ejecuta una vez en PowerShell:
 > `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`
+
+## Despliegue
+
+El proyecto está conectado a [Vercel](https://vercel.com). Cada vez que se suben cambios a la rama `main`, Vercel ejecuta `npm install` y `npm run build` y publica la nueva versión automáticamente. Los Pull Requests generan además una vista previa con su propia dirección.
+
+## Limitaciones
+
+Las tareas se guardan en el LocalStorage del navegador de cada usuario: no se sincronizan entre dispositivos ni navegadores, y se pierden si se borran los datos del navegador. Compartirlas requeriría un servidor con base de datos y un sistema de usuarios.
+
+## Flujo de trabajo
+
+Cada fase se ha desarrollado en una rama propia (`fase-3-css`, `fase-4-js`, `fase-5-extras`) y se ha unido a `main` mediante un Pull Request.
 
 ## Progreso
 
@@ -71,7 +90,7 @@ Los estilos se escriben como clases de Tailwind directamente en `index.html`. Lo
 - [x] Fase 2: planificación y estructura HTML
 - [x] Fase 3: diseño CSS, responsive y migración a Tailwind
 - [x] Fase 4: lógica JavaScript y persistencia
-- [ ] Fase 5: accesibilidad, despliegue y extras
+- [x] Fase 5: accesibilidad, despliegue y extras
 
 ## Autor
 
