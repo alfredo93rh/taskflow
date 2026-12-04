@@ -4,9 +4,9 @@
   "description": "Aplicación web para gestionar tareas: añadir, completar, filtrar y consultar estadísticas en tiempo real.",
   "main": "index.js",
   "scripts": {
-  "dev": "tailwindcss -i ./src/input.css -o ./css/output.css --watch",
-  "build": "tailwindcss -i ./src/input.css -o ./css/output.css --minify"
-},
+    "dev": "tailwindcss -i ./src/input.css -o ./css/output.css --watch",
+    "build": "tailwindcss -i ./src/input.css -o ./css/output.css --minify"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/alfredo93rh/taskflow.git"

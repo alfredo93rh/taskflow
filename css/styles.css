@@ -1,377 +1,207 @@
 /* ===== VARIABLES ===== */
 :root {
-    /* Colores */
-    --color-primario: #4f46e5;
-    /* morado-azul: botones principales */
-    --color-primario-hover: #4338ca;
-    /* un poco más oscuro al pasar el ratón */
-    --color-fondo: #f5f5f7;
-    /* gris muy claro para el fondo */
-    --color-superficie: #ffffff;
-    /* blanco para tarjetas y paneles */
-    --color-texto: #1f2937;
-    /* gris oscuro para el texto */
-    --color-texto-suave: #6b7280;
-    /* gris medio para textos secundarios */
-    --color-borde: #e5e7eb;
-    /* gris para bordes */
-    --color-exito: #16a34a;
-    /* verde: tareas completadas */
-    --color-peligro: #dc2626;
-    /* rojo: botón eliminar */
+  /* Colores */
+  --color-primario: #4f46e5;
+  --color-primario-hover: #4338ca;
+  --color-fondo: #f5f5f7;
+  --color-superficie: #ffffff;
+  --color-texto: #1f2937;
+  --color-texto-suave: #6b7280;
+  --color-borde: #e5e7eb;
+  --color-exito: #16a34a;
+  --color-peligro: #dc2626;
 
-    /* Tipografía */
-    --fuente: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --texto-pequeno: 0.875rem;
-    --texto-normal: 1rem;
-    --texto-grande: 1.5rem;
+  /* Tipografía */
+  --texto-pequeno: 0.875rem;
 
-    /* Espaciados */
-    --espacio-xs: 0.25rem;
-    --espacio-s: 0.5rem;
-    --espacio-m: 1rem;
-    --espacio-l: 1.5rem;
-    --espacio-xl: 2rem;
+  /* Espaciados */
+  --espacio-s: 0.5rem;
+  --espacio-m: 1rem;
 
-    /* Otros */
-    --radio: 8px;
-    /* esquinas redondeadas */
-    --sombra: 0 2px 8px rgba(0, 0, 0, 0.08);
+  /* Otros */
+  --radio: 8px;
 }
 
-/* ===== BASE ===== */
-*,
-*::before,
-*::after {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+/* ===== CONTROLES: BASE ===== */
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: var(--radio);
+  padding: var(--espacio-s) var(--espacio-m);
 }
 
-body {
-    font-family: var(--fuente);
-    font-size: var(--texto-normal);
-    color: var(--color-texto);
-    background-color: var(--color-fondo);
-    line-height: 1.5;
-}
-
-/* ===== CABECERA Y PIE ===== */
-.cabecera {
-    text-align: center;
-    padding: var(--espacio-xl) var(--espacio-m);
-}
-
-.cabecera h1 {
-    font-size: 2.5rem;
-    color: var(--color-primario);
-}
-
-.cabecera p {
-    color: var(--color-texto-suave);
-}
-
-.pie {
-    text-align: center;
-    padding: var(--espacio-l);
-    color: var(--color-texto-suave);
-    font-size: var(--texto-pequeno);
-}
-
-/* ===== DISTRIBUCIÓN GENERAL (FLEXBOX) ===== */
-
-/* La caja que contiene la zona principal y las estadísticas */
-.contenedor {
-    display: flex;
-    /* main y aside, uno al lado del otro */
-    gap: var(--espacio-l);
-    /* espacio entre las dos columnas */
-    align-items: flex-start;
-    /* cada columna con su altura natural */
-    max-width: 1000px;
-    /* que no se estire demasiado en pantallas grandes */
-    margin: 0 auto;
-    /* centrar el contenedor en la página */
-    padding: 0 var(--espacio-m);
-}
-
-/* Columna izquierda: ocupa todo el sitio que sobre */
-.principal {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    /* las tarjetas, una debajo de otra */
-    gap: var(--espacio-l);
-}
-
-/* Columna derecha: ancho fijo */
-.estadisticas {
-    width: 260px;
-}
-
-/* ===== TARJETAS ===== */
-.tarjeta {
-    background-color: var(--color-superficie);
-    border-radius: var(--radio);
-    box-shadow: var(--sombra);
-    padding: var(--espacio-l);
-}
-
-.tarjeta h2 {
-    font-size: 1.25rem;
-    margin-bottom: var(--espacio-m);
-}
-
-/* ===== FORMULARIO (FLEXBOX EN FILA) ===== */
+/* ===== FORMULARIO ===== */
 .formulario {
-    display: flex;
-    align-items: center;
-    /* etiqueta, caja y botón centrados en vertical */
-    gap: var(--espacio-s);
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-s);
 }
 
 .formulario input {
-    flex: 1;
-    /* la caja de texto se estira para llenar la fila */
+  flex: 1;
+  padding: var(--espacio-s) var(--espacio-m);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background-color: var(--color-fondo);
+}
+
+.formulario button {
+  background-color: var(--color-primario);
+  color: white;
+  font-weight: 600;
 }
 
 /* ===== FILTROS ===== */
 .filtros {
-    display: flex;
-    flex-wrap: wrap;
-    /* si no caben, bajan a la siguiente línea */
-    gap: var(--espacio-s);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-s);
+}
+
+.filtros button {
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde);
+}
+
+.filtros button.activo {
+  background-color: var(--color-primario);
+  color: white;
+  border-color: var(--color-primario);
 }
 
 /* ===== LISTA DE TAREAS ===== */
 #lista-tareas {
-    list-style: none;
-    /* quitar los puntos de la lista */
+  list-style: none;
 }
 
 #mensaje-vacio {
-    color: var(--color-texto-suave);
+  color: var(--color-texto-suave);
 }
 
-/* ===== CONTROLES: BASE ===== */
-button,
-input {
-    font: inherit;
-    /* usar la misma letra que el resto de la página */
-}
-
-button {
-    cursor: pointer;
-    /* la manita al pasar el ratón */
-    border: none;
-    border-radius: var(--radio);
-    padding: var(--espacio-s) var(--espacio-m);
-}
-
-/* ===== CAJA DE TEXTO ===== */
-.formulario input {
-    padding: var(--espacio-s) var(--espacio-m);
-    border: 1px solid var(--color-borde);
-    border-radius: var(--radio);
-    background-color: var(--color-fondo);
-}
-
-/* ===== BOTÓN PRINCIPAL (Añadir) ===== */
-.formulario button {
-    background-color: var(--color-primario);
-    color: white;
-    font-weight: 600;
-}
-
-/* ===== BOTONES DE FILTRO ===== */
-.filtros button {
-    background-color: var(--color-fondo);
-    color: var(--color-texto);
-    border: 1px solid var(--color-borde);
-}
-
-/* El filtro seleccionado */
-.filtros button.activo {
-    background-color: var(--color-primario);
-    color: white;
-    border-color: var(--color-primario);
-}
-
-/* ===== CADA TAREA ===== */
 .tarea {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    /* texto a la izquierda, botón a la derecha */
-    gap: var(--espacio-m);
-    padding: var(--espacio-m) 0;
-    border-bottom: 1px solid var(--color-borde);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-m);
+  padding: var(--espacio-m) 0;
+  border-bottom: 1px solid var(--color-borde);
 }
 
 .tarea:last-child {
-    border-bottom: none;
-    /* la última tarea sin línea debajo */
+  border-bottom: none;
 }
 
 .tarea-etiqueta {
-    display: flex;
-    align-items: center;
-    gap: var(--espacio-s);
-    flex: 1;
-    cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-s);
+  flex: 1;
+  cursor: pointer;
 }
 
 .tarea-check {
-    width: 1.1rem;
-    height: 1.1rem;
-    accent-color: var(--color-exito);
-    /* color de la casilla marcada */
-    cursor: pointer;
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--color-exito);
+  cursor: pointer;
 }
 
-/* Tarea completada: texto tachado y más apagado */
 .tarea.completada .tarea-texto {
-    text-decoration: line-through;
-    color: var(--color-texto-suave);
+  text-decoration: line-through;
+  color: var(--color-texto-suave);
 }
 
-/* Botón eliminar: discreto, en rojo */
 .tarea-eliminar {
-    background-color: transparent;
-    color: var(--color-peligro);
-    font-size: var(--texto-pequeno);
+  background-color: transparent;
+  color: var(--color-peligro);
+  font-size: var(--texto-pequeno);
 }
 
 /* ===== ESTADÍSTICAS ===== */
 .estadisticas p {
-    display: flex;
-    justify-content: space-between;
-    /* etiqueta a la izquierda, número a la derecha */
-    padding: var(--espacio-s) 0;
-    border-bottom: 1px solid var(--color-borde);
+  display: flex;
+  justify-content: space-between;
+  padding: var(--espacio-s) 0;
+  border-bottom: 1px solid var(--color-borde);
 }
 
 .estadisticas p:last-child {
-    border-bottom: none;
+  border-bottom: none;
 }
 
 .estadisticas span {
-    font-weight: 700;
-    color: var(--color-primario);
+  font-weight: 700;
+  color: var(--color-primario);
 }
 
-/* ===== TRANSICIONES (cambios suaves) ===== */
+/* ===== TRANSICIONES ===== */
 button,
 input,
 .tarea {
-    transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
-/* ===== HOVER: AL PASAR EL RATÓN ===== */
-
-/* Botón Añadir: un poco más oscuro */
+/* ===== HOVER ===== */
 .formulario button:hover {
-    background-color: var(--color-primario-hover);
+  background-color: var(--color-primario-hover);
 }
 
-/* Filtros no activos: borde y texto en morado */
 .filtros button:hover {
-    border-color: var(--color-primario);
-    color: var(--color-primario);
+  border-color: var(--color-primario);
+  color: var(--color-primario);
 }
 
-/* Filtro activo: que no cambie a texto morado sobre fondo morado */
 .filtros button.activo:hover {
-    background-color: var(--color-primario-hover);
-    color: white;
+  background-color: var(--color-primario-hover);
+  color: white;
 }
 
-/* Cada tarea: fondo gris muy suave al pasar por encima */
 .tarea:hover {
-    background-color: var(--color-fondo);
+  background-color: var(--color-fondo);
 }
 
-/* Botón eliminar: fondo rojo clarito */
 .tarea-eliminar:hover {
-    background-color: #fee2e2;
+  background-color: #fee2e2;
 }
 
-/* ===== FOCUS: ELEMENTO SELECCIONADO ===== */
-
-/* Caja de texto al hacer clic dentro para escribir */
+/* ===== FOCUS ===== */
 .formulario input:focus {
-    outline: none;
-    /* quitar el borde por defecto del navegador */
-    border-color: var(--color-primario);
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
-    /* "halo" morado suave alrededor */
-    background-color: var(--color-superficie);
+  outline: none;
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+  background-color: var(--color-superficie);
 }
 
-/* Botones y casillas cuando llegas con la tecla Tab */
 button:focus-visible,
 .tarea-check:focus-visible {
-    outline: 2px solid var(--color-primario);
-    outline-offset: 2px;
-    /* separar el contorno del botón */
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
 }
 
-/* ===== RESPONSIVE: TABLETS Y MÓVILES (768px o menos) ===== */
+/* ===== RESPONSIVE ===== */
 @media (max-width: 768px) {
+  .formulario {
+    flex-wrap: wrap;
+  }
 
-    /* Las dos columnas pasan a estar una debajo de otra */
-    .contenedor {
-        flex-direction: column;
-        align-items: stretch;
-        /* que cada bloque ocupe todo el ancho */
-    }
-
-    /* Las estadísticas ya no tienen ancho fijo */
-    .estadisticas {
-        width: auto;
-    }
-
-    /* Cabecera más compacta */
-    .cabecera {
-        padding: var(--espacio-l) var(--espacio-m);
-    }
-
-    .cabecera h1 {
-        font-size: 2rem;
-    }
-
-    /* Tarjetas con menos relleno para aprovechar la pantalla */
-    .tarjeta {
-        padding: var(--espacio-m);
-    }
-
-    /* Formulario: la etiqueta arriba, caja y botón debajo */
-    .formulario {
-        flex-wrap: wrap;
-    }
-
-    .formulario label {
-        width: 100%;
-        /* ocupa toda la fila y empuja lo demás abajo */
-    }
+  .formulario label {
+    width: 100%;
+  }
 }
 
-/* ===== RESPONSIVE: MÓVILES PEQUEÑOS (480px o menos) ===== */
 @media (max-width: 480px) {
-
-    /* Los tres filtros en una sola fila, repartiendo el ancho */
   .filtros {
-    flex-wrap: nowrap;           /* prohibido bajar de línea */
+    flex-wrap: nowrap;
   }
 
   .filtros button {
     flex: 1;
-    padding-left: var(--espacio-s);   /* menos relleno a los lados para que quepan */
+    padding-left: var(--espacio-s);
     padding-right: var(--espacio-s);
   }
 
-    /* El botón Añadir ocupa toda la fila, debajo de la caja de texto */
-    .formulario button {
-        width: 100%;
-    }
+  .formulario button {
+    width: 100%;
+  }
 }

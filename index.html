@@ -10,18 +10,18 @@
     <link rel="stylesheet" href="css/styles.css">
 </head>
 
-<body>
+<body class="bg-fondo text-texto font-sans leading-normal">
 
-    <header class="cabecera">
-        <h1></h1> Taskflow</h1>
-        <p>Organiza tus tareas del día</p>
+    <header class="text-center px-4 py-6 md:py-8">
+        <h1 class="text-3xl md:text-4xl font-bold text-primario">Taskflow</h1>
+        <p class="text-texto-suave">Organiza tus tareas del día</p>
     </header>
 
-    <div class="contenedor">
+    <div class="flex flex-col gap-6 max-w-5xl mx-auto px-4 md:flex-row md:items-start">
 
-        <main class="principal">
-            <section class="tarjeta">
-                <h2>Añadir tarea</h2>
+        <main class="flex-1 flex flex-col gap-6">
+            <section class="bg-superficie rounded-lg shadow-md p-4 md:p-6">
+                <h2 class="text-xl font-bold mb-4">Añadir tarea</h2>
                 <form id="form-tarea" class="formulario">
                     <label for="input-tarea">Nueva tarea</label>
                     <input type="text" id="input-tarea" name="tarea" placeholder="Ej: Regar las plantas" maxlength="100"
@@ -30,8 +30,8 @@
                 </form>
             </section>
 
-            <nav class="tarjeta">
-                <h2>Filtrar tareas</h2>
+            <nav class="bg-superficie rounded-lg shadow-md p-4 md:p-6">
+                <h2 class="text-xl font-bold mb-4">Filtrar tareas</h2>
                 <div class="filtros">
                     <button type="button" id="filtro-todas" class="activo">Todas</button>
                     <button type="button" id="filtro-pendientes">Pendientes</button>
@@ -39,8 +39,8 @@
                 </div>
             </nav>
 
-            <section class="tarjeta">
-                <h2>Mis tareas</h2>
+            <section class="bg-superficie rounded-lg shadow-md p-4 md:p-6">
+                <h2 class="text-xl font-bold mb-4">Mis tareas</h2>
                 <ul id="lista-tareas">
                     <!-- EJEMPLOS TEMPORALES: borrar al terminar la fase 3 -->
                     <li class="tarea">
@@ -62,8 +62,8 @@
             </section>
         </main>
 
-        <aside class="tarjeta estadisticas">
-            <h2>Estadísticas</h2>
+        <aside class="estadisticas bg-superficie rounded-lg shadow-md p-4 md:p-6 md:w-64">
+            <h2 class="text-xl font-bold mb-4">Estadísticas</h2>
             <p>Total: <span id="stat-total">0</span></p>
             <p>Pendientes: <span id="stat-pendientes">0</span></p>
             <p>Completadas: <span id="stat-completadas">0</span></p>
@@ -71,7 +71,7 @@
 
     </div>
 
-    <footer class="pie">
+    <footer class="text-center p-6 text-sm text-texto-suave">
         <p>Hecho por Alfredo Ramírez.</p>
     </footer>
 
