@@ -1,73 +1,93 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device, initial-scale1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Taskflow: gestor de tareas sencillo">
     <title>Taskflow - Gestor de Tareas</title>
-<head>    
-<body>
+    <link rel="stylesheet" href="css/output.css">
+</head>
 
+<body class="bg-fondo text-texto font-sans leading-normal">
 
-    <header>
-        <h1>Taskflow</h1>
-        <p>Organiza tus tareas del día</p>
+    <header class="text-center px-4 py-6 md:py-8">
+        <h1 class="text-3xl md:text-4xl font-bold text-primario">Taskflow</h1>
+        <p class="text-texto-suave">Organiza tus tareas del día</p>
     </header>
 
-    <main>  
-        <section>
-            <h2>AñadirTarea</h2>
-            <form id="form-tarea">
-                <label for="input-tarea">Nueva tarea</label>
-                <input
-                type="text"
-                id="input-tarea"
-                name="tarea"
-                placeholder="Ej: Regar las plantas"
-                maxlength="100"
-                autocpmplete="off"
-                required
-                >
-                <button type="submit">Añadir</button>
-            <form>
-        </section>
+    <div class="flex flex-col gap-6 max-w-5xl mx-auto px-4 md:flex-row md:items-start">
 
-        <nav>
-            <h2>Filtrar tareas</h2>
-            <button type="button" id="filtro-todas">Todas</button>
-            <button type="button" id="filtro-pendientes">Pendientes</button>
-            <button type="button" id="filtro-completadas">Completadas</button>
-        </nav>
+        <main class="flex-1 flex flex-col gap-6">
+            <section class="bg-superficie rounded-lg shadow-md p-4 md:p-6">
+                <h2 class="text-xl font-bold mb-4">Añadir tarea</h2>
+                <form id="form-tarea" class="flex flex-wrap items-center gap-2">
+                    <label for="input-tarea" class="w-full md:w-auto">Nueva tarea</label>
+                    <input type="text" id="input-tarea" name="tarea" placeholder="Ej: Regar las plantas" maxlength="100"
+                        autocomplete="off" required
+                        class="flex-1 px-4 py-2 rounded-lg border border-borde bg-fondo transition focus:outline-none focus:border-primario focus:ring-3 focus:ring-primario/20 focus:bg-superficie">
+                    <button type="submit"
+                        class="w-full sm:w-auto px-4 py-2 rounded-lg bg-primario text-white font-semibold transition hover:bg-primario-hover">
+                        Añadir
+                    </button>
+                </form>
+            </section>
 
-        <section>
-            <h2>Mis tareas</h2>
-            <ul id="lista-tareas">
-                <!-- Aqui es donde javascript va a meter las tareas escritas -->
-            </ul>
-            <p id="mensaje-vacio">No hay tareas pendientes. Añade una nueva tarea.</p>
-        </section>
-    
-    <main>   
+            <nav class="bg-superficie rounded-lg shadow-md p-4 md:p-6">
+                <h2 class="text-xl font-bold mb-4">Filtrar tareas</h2>
+                <div class="flex gap-2">
+                    <button type="button" id="filtro-todas" aria-pressed="true"
+                        class="flex-1 sm:flex-none px-2 sm:px-4 py-2 rounded-lg border border-borde bg-fondo transition hover:border-primario hover:text-primario aria-pressed:bg-primario aria-pressed:border-primario aria-pressed:text-white aria-pressed:hover:bg-primario-hover aria-pressed:hover:text-white">
+                        Todas
+                    </button>
+                    <button type="button" id="filtro-pendientes" aria-pressed="false"
+                        class="flex-1 sm:flex-none px-2 sm:px-4 py-2 rounded-lg border border-borde bg-fondo transition hover:border-primario hover:text-primario aria-pressed:bg-primario aria-pressed:border-primario aria-pressed:text-white aria-pressed:hover:bg-primario-hover aria-pressed:hover:text-white">
+                        Pendientes
+                    </button>
+                    <button type="button" id="filtro-completadas" aria-pressed="false"
+                        class="flex-1 sm:flex-none px-2 sm:px-4 py-2 rounded-lg border border-borde bg-fondo transition hover:border-primario hover:text-primario aria-pressed:bg-primario aria-pressed:border-primario aria-pressed:text-white aria-pressed:hover:bg-primario-hover aria-pressed:hover:text-white">
+                        Completadas
+                    </button>
+                </div>
+            </nav>
 
-    <aside>
-       <h2>Estadísticas</h2>
-       <p>Total: <span id="stat-total">0</span></p>
-       <p>Pendientes: <span id="stat-pendientes">0</span></p>
-       <p>Completadas: <span id="stat-completadas">0</span></p>
-    </aside>    
+            <section class="bg-superficie rounded-lg shadow-md p-4 md:p-6">
+                <h2 class="text-xl font-bold mb-4">Mis tareas</h2>
+                <ul id="lista-tareas" class="divide-y divide-borde">
+                    <!-- EJEMPLOS TEMPORALES: borrar al terminar la fase 3 -->
+                </ul>
+                <p id="mensaje-vacio" class="text-texto-suave">No hay tareas pendientes. Añade una nueva tarea.</p>
+            </section>
+        </main>
 
-    <footer>
+        <aside class="bg-superficie rounded-lg shadow-md p-4 md:p-6 md:w-64">
+            <h2 class="text-xl font-bold mb-4">Estadísticas</h2>
+            <div class="divide-y divide-borde">
+                <p class="flex justify-between py-2">Total: <span id="stat-total" class="font-bold text-primario">0</span></p>
+                <p class="flex justify-between py-2">Pendientes: <span id="stat-pendientes" class="font-bold text-primario">0</span></p>
+                <p class="flex justify-between py-2">Completadas: <span id="stat-completadas" class="font-bold text-primario">0</span></p>
+            </div>
+        </aside>
+
+    </div>
+
+    <footer class="text-center p-6 text-sm text-texto-suave">
         <p>Hecho por Alfredo Ramírez.</p>
     </footer>
 
     <template id="plantilla-tarea">
-        <li class="tarea">
-            <label class="tarea-etiqueta">
-                <input type="checkbox" class="tarea-check">
-                <span class="tarea-texto">Texto de la tarea</span>
+        <li class="tarea flex items-center justify-between gap-4 py-4 transition hover:bg-fondo">
+            <label class="tarea-etiqueta flex flex-1 items-center gap-2 cursor-pointer">
+                <input type="checkbox" class="tarea-check peer size-4.5 accent-exito cursor-pointer">
+                <span class="tarea-texto peer-checked:line-through peer-checked:text-texto-suave">Texto de la tarea</span>
             </label>
-            <button type="button" class="tarea-eliminar">Eliminar</button>
+            <button type="button"
+                class="tarea-eliminar px-4 py-2 rounded-lg text-sm text-peligro transition hover:bg-red-100">
+                Eliminar
+            </button>
         </li>
     </template>
-<body>
+
+</body>
+
 </html>
