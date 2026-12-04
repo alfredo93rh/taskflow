@@ -70,7 +70,7 @@ Los estilos se escriben como clases de Tailwind directamente en `index.html`. Lo
 - [x] Fase 1: entorno de trabajo (VS Code, Git y GitHub)
 - [x] Fase 2: planificación y estructura HTML
 - [x] Fase 3: diseño CSS, responsive y migración a Tailwind
-- [ ] Fase 4: lógica JavaScript y persistencia
+- [x] Fase 4: lógica JavaScript y persistencia
 - [ ] Fase 5: accesibilidad, despliegue y extras
 
 ## Autor
