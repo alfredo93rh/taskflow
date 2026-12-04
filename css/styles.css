@@ -252,3 +252,55 @@ button {
   font-weight: 700;
   color: var(--color-primario);
 }
+/* ===== TRANSICIONES (cambios suaves) ===== */
+button,
+input,
+.tarea {
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+/* ===== HOVER: AL PASAR EL RATÓN ===== */
+
+/* Botón Añadir: un poco más oscuro */
+.formulario button:hover {
+  background-color: var(--color-primario-hover);
+}
+
+/* Filtros no activos: borde y texto en morado */
+.filtros button:hover {
+  border-color: var(--color-primario);
+  color: var(--color-primario);
+}
+
+/* Filtro activo: que no cambie a texto morado sobre fondo morado */
+.filtros button.activo:hover {
+  background-color: var(--color-primario-hover);
+  color: white;
+}
+
+/* Cada tarea: fondo gris muy suave al pasar por encima */
+.tarea:hover {
+  background-color: var(--color-fondo);
+}
+
+/* Botón eliminar: fondo rojo clarito */
+.tarea-eliminar:hover {
+  background-color: #fee2e2;
+}
+
+/* ===== FOCUS: ELEMENTO SELECCIONADO ===== */
+
+/* Caja de texto al hacer clic dentro para escribir */
+.formulario input:focus {
+  outline: none;                                  /* quitar el borde por defecto del navegador */
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);   /* "halo" morado suave alrededor */
+  background-color: var(--color-superficie);
+}
+
+/* Botones y casillas cuando llegas con la tecla Tab */
+button:focus-visible,
+.tarea-check:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;                            /* separar el contorno del botón */
+}
