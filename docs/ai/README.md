@@ -1,0 +1,42 @@
+# Integración de herramientas de IA en TaskFlow
+
+Esta carpeta documenta cómo he incorporado asistentes de inteligencia artificial a mi flujo de desarrollo, usando TaskFlow como proyecto de prácticas.
+
+## Contexto del proyecto
+
+TaskFlow es una aplicación web de gestión de tareas hecha con HTML5, Tailwind CSS v4 y JavaScript sin librerías. Guarda los datos en LocalStorage y se despliega en Vercel. La lógica está en `js/app.js`.
+
+## Índice
+
+| Archivo | Contenido | Fase |
+|---|---|---|
+| [comparativa-asistentes.md](comparativa-asistentes.md) | ChatGPT frente a Claude: explicaciones, detección de errores y generación de código | 2 |
+| [flujo-trabajo-cursor.md](flujo-trabajo-cursor.md) | Uso de Cursor: chat contextual, edición inline, Composer y atajos | 3 |
+| [refactorizacion-mcp.md](refactorizacion-mcp.md) | Refactorización de TaskFlow, validaciones, JSDoc y servidores MCP | 4 |
+| [prompts.md](prompts.md) | Registro de prompts y técnicas de ingeniería de prompts (roles, few-shot) | 2–5 |
+| [experimentos.md](experimentos.md) | Problemas resueltos con y sin IA, y nuevas funciones de TaskFlow | 5 |
+| [reflexion-final.md](reflexion-final.md) | Riesgos, beneficios y comparativa GitHub Copilot frente a Cursor | 5 |
+
+## Progreso
+
+- [x] Fase 1: espacio de documentación
+- [ ] Fase 2: comparativa de asistentes
+- [ ] Fase 3: flujo de trabajo con Cursor
+- [ ] Fase 4: refactorización y servidores MCP
+- [ ] Fase 5: ingeniería de prompts, experimentos y reflexión final
+
+## Herramientas utilizadas
+
+| Herramienta | Uso | Estado |
+|---|---|---|
+| ChatGPT | Comparativa de asistentes | Pendiente |
+| Claude | Comparativa de asistentes y apoyo en el desarrollo | En uso |
+| Cursor | Editor con IA integrada | Pendiente |
+| GitHub Copilot | Comparativa con Cursor | Pendiente |
+| Servidor MCP (sistema de archivos o GitHub) | Consultas contextuales sobre el repositorio | Pendiente |
+
+## Criterios de documentación
+
+- Cada prompt se registra en `prompts.md` con su objetivo, la herramienta usada y el resultado.
+- Se indica siempre qué parte del código ha sido generada o modificada con ayuda de IA.
+- Todo el código propuesto por una IA se revisa y se prueba antes de integrarlo.
