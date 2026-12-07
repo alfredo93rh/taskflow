@@ -92,6 +92,10 @@ Cada fase se ha desarrollado en una rama propia (`fase-3-css`, `fase-4-js`, `fas
 - [x] Fase 4: lógica JavaScript y persistencia
 - [x] Fase 5: accesibilidad, despliegue y extras
 
+## Integración de IA en el desarrollo
+
+La carpeta [`docs/ai`](docs/ai/README.md) documenta cómo se han integrado herramientas de inteligencia artificial (ChatGPT, Claude, Cursor, GitHub Copilot y servidores MCP) en el desarrollo de TaskFlow: comparativas, flujos de trabajo, prompts y reflexiones.
+
 ## Autor
 
 Alfredo Ramírez Herrero · [alfredo93rh](https://github.com/alfredo93rh)
