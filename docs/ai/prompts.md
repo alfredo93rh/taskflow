@@ -34,4 +34,21 @@ _Pendiente (fase 5)._
 - **Objetivo:** crear la carpeta `docs/ai` con los archivos base para documentar el uso de IA.
 - **Prompt:** «Empezamos de cero por la fase 1: crea la carpeta docs/ai con archivos markdown para comparativas, flujos de trabajo, prompts y reflexiones.»
 - **Resultado:** estructura inicial de seis archivos con plantillas por fase.
-- **Valoración:** _pendiente_
+- **Valoración:** útil. La estructura se usó sin cambios y sirvió de guía para el resto de fases.
+
+### P-02 a P-11 · Batería de la comparativa ChatGPT frente a Claude
+- **Fase:** 2
+- **Herramientas:** ChatGPT y Claude
+- **Técnica:** petición directa, mismo prompt en ambos asistentes
+- **Objetivo:** comparar explicaciones de conceptos (C1–C3), detección de errores (E1–E4) y generación de funciones (G1–G3).
+- **Prompts:** recogidos literalmente en [comparativa-asistentes.md](comparativa-asistentes.md).
+- **Resultado:** ambos asistentes detectaron los 8 errores introducidos y superaron los 14 casos de prueba obligatorios. Puntuación media: ChatGPT 4,22 y Claude 4,55.
+- **Valoración:** los prompts con un contexto concreto («a un amigo que la abre por primera vez le sale la página en blanco») dieron diagnósticos muy precisos en ambos. Pedir «encuentra todos los errores» animó a los dos a buscar problemas adicionales (prioridades desconocidas). Detalle completo en la comparativa.
+
+### P-12 a P-16 · Segunda ronda con ChatGPT en modo «Pensar»
+- **Fase:** 2
+- **Herramienta:** ChatGPT (plan gratuito, modo «Pensar»)
+- **Técnica:** mismos prompts literales que en la primera ronda (C1, C3, G1, G2, G3)
+- **Objetivo:** comprobar cuánto cambian los resultados al activar el razonamiento.
+- **Resultado:** casos obligatorios 13/13. Media de los cinco prompts: 4,65, frente a 4,15 sin «Pensar» y 4,45 de Claude.
+- **Valoración:** el mismo prompt da resultados muy distintos según el modo del modelo. Al documentar una comparativa hay que indicar siempre el plan y el modo usados.
