@@ -16,6 +16,7 @@ Todos los ejemplos están basados en el código real de TaskFlow (`js/app.js`).
 |---|---|---|---|
 | ChatGPT | Gratuito | Modelo por defecto, sin activar el modo «Pensar» | 08/12/2026 |
 | Claude | Pro (de pago) | Claude Opus 5.5, esfuerzo medio | 08/12/2026 |
+| ChatGPT (2.ª ronda) | Gratuito | Modo «Pensar» activado | 08/12/2026 |
 
 > **Las condiciones no son equivalentes.** Se compara un plan gratuito sin razonamiento extendido con el modelo más avanzado de un plan de pago. Además, Claude pudo ejecutar y probar el código antes de responder (en G2 y G3 entregó archivos `.js` ya probados), mientras que ChatGPT respondió solo con texto. Las conclusiones deben leerse con esta diferencia en mente.
 
@@ -238,8 +239,40 @@ Casos de prueba obligatorios superados: **ChatGPT 14/14** y **Claude 14/14**. Er
 2. **La diferencia está en los detalles y en la robustez.** El código de ChatGPT falla en casos límite que no estaban en el enunciado (`null`, tareas sin texto, zonas horarias). El de Claude los contempla y además explica las decisiones que ha tomado.
 3. **ChatGPT cometió errores de contenido**: un método que no existe (`Sanitizer.sanitizeToFragment`) y un ejemplo con XSS justo al explicar la delegación de eventos. Son errores difíciles de detectar si no se conoce el tema, lo que confirma que **toda respuesta de una IA debe verificarse**.
 4. **ChatGPT es más directo y fácil de leer** (mejor en concisión y claridad). Claude da respuestas más largas y densas, con más avisos y matices.
-5. **Las condiciones no fueron iguales.** Se comparó un plan gratuito sin razonamiento con el modelo superior de un plan de pago capaz de ejecutar código. Parte de la ventaja de Claude se debe a eso. Una comparación más justa sería repetir la batería con ChatGPT en modo «Pensar» o con un plan de pago.
+5. **Las condiciones no fueron iguales en la primera ronda.** Se comparó un plan gratuito sin razonamiento con el modelo superior de un plan de pago capaz de ejecutar código. Por eso se hizo una segunda ronda con ChatGPT en modo «Pensar» (ver más abajo), que **corrigió casi todos los fallos** de la primera y quedó a la par de Claude.
 6. **Uso en TaskFlow:** para explicar conceptos rápidamente cualquiera de los dos sirve. Para generar o revisar código que se va a integrar en el proyecto, compensa el asistente que prueba el código y cubre los casos límite, siempre revisando el resultado antes del commit.
+
+---
+
+## Segunda ronda: ChatGPT con el modo «Pensar»
+
+Para reducir la diferencia de condiciones, se repitieron con ChatGPT en modo «Pensar» (plan gratuito) los cinco prompts en los que la primera ronda mostró diferencias: **C1, C3, G1, G2 y G3**. Los bloques E1–E4 y C2 no se repitieron porque ya habían quedado prácticamente empatados. Se aplicaron la misma metodología y las mismas pruebas.
+
+### Resultados por prompt
+
+| Prompt | ChatGPT (Ex/Cl/Ut/Co) | ChatGPT Pensar (Ex/Cl/Ut/Co) | Claude (Ex/Cl/Ut/Co) | Qué cambia con «Pensar» |
+|---|---|---|---|---|
+| C1 | 3 / 5 / 3 / 4 | 5 / 5 / 4 / 5 | 5 / 4 / 5 / 3 | Desaparece el ejemplo con `innerHTML` y XSS. Respuesta correcta y más corta. No menciona los eventos que no burbujean. |
+| C3 | 3 / 5 / 4 / 3 | 4 / 5 / 4 / 4 | 5 / 4 / 5 / 3 | Ya no inventa ningún método y añade `insertAdjacentText()`. Pero el ejemplo con `onerror` tiene las comillas mal anidadas (`onerror="alert("XSS")"`), así que no llegaría a ejecutarse, y sigue sugiriendo que un `<script>` insertado como HTML puede ejecutarse. |
+| G1 | 4 / 5 / 4 / 5 | 4 / 5 / 4 / 5 | 5 / 5 / 5 / 4 | Ahora recorta la búsqueda («pan » ya funciona), pero **falla con `null`** como texto buscado y con tareas sin texto. |
+| G2 | 4 / 5 / 4 / 5 | 5 / 5 / 5 / 5 | 5 / 4 / 5 / 4 | Supera todas las pruebas extra: controla entradas que no son texto y cuenta los emojis como un carácter. Igual de robusta que la de Claude y más breve. |
+| G3 | 4 / 5 / 4 / 4 | 5 / 5 / 4 / 5 | 5 / 4 / 5 / 4 | Corrige el cambio de día por zona horaria y retrasa la liberación de la URL. No avisa del separador `;` de Excel ni de la inyección de fórmulas. |
+
+Casos de prueba obligatorios: **13/13** en las tres versiones (G1 + G2 + G3). Pruebas extra de robustez fallidas: **ChatGPT 4**, **ChatGPT Pensar 2** y **Claude 0**.
+
+### Media de los cinco prompts repetidos
+
+| | ChatGPT | ChatGPT Pensar | Claude |
+|---|---|---|---|
+| Media global | 4,15 | **4,65** | 4,45 |
+| Media solo en exactitud | 3,6 | 4,6 | **5,0** |
+
+### Conclusiones de la segunda ronda
+
+1. **El modo «Pensar» mejora mucho a ChatGPT**, sobre todo en exactitud: desaparecen el método inventado, el XSS del ejemplo y el fallo de zona horaria.
+2. **En la media global, ChatGPT Pensar supera a Claude** gracias a su claridad y concisión: responde más corto y más directo.
+3. **En exactitud, Claude sigue por delante.** Es el único sin ningún fallo, ni de contenido ni en las pruebas extra. ChatGPT Pensar todavía falla con entradas `null` en G1 y pone un ejemplo de XSS que no funciona.
+4. **Conclusión práctica:** activar el razonamiento compensa siempre que la tarea lo merezca. Para preguntas de aprendizaje, ChatGPT Pensar gratuito es una muy buena opción. Para código que va directamente al proyecto, la robustez de Claude ahorra revisiones, aunque sus respuestas son más largas.
 
 ---
 

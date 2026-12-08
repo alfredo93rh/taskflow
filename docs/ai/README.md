@@ -30,7 +30,7 @@ TaskFlow es una aplicación web de gestión de tareas hecha con HTML5, Tailwind 
 
 | Herramienta | Uso | Estado |
 |---|---|---|
-| ChatGPT | Comparativa de asistentes | Usado (plan gratuito) |
+| ChatGPT | Comparativa de asistentes | Usado (plan gratuito, con y sin modo «Pensar») |
 | Claude | Comparativa de asistentes y apoyo en el desarrollo | En uso (Pro, Opus 5.5) |
 | Cursor | Editor con IA integrada | Pendiente |
 | GitHub Copilot | Comparativa con Cursor | Pendiente |

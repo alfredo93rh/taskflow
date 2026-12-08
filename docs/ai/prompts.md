@@ -44,3 +44,11 @@ _Pendiente (fase 5)._
 - **Prompts:** recogidos literalmente en [comparativa-asistentes.md](comparativa-asistentes.md).
 - **Resultado:** ambos asistentes detectaron los 8 errores introducidos y superaron los 14 casos de prueba obligatorios. Puntuación media: ChatGPT 4,22 y Claude 4,55.
 - **Valoración:** los prompts con un contexto concreto («a un amigo que la abre por primera vez le sale la página en blanco») dieron diagnósticos muy precisos en ambos. Pedir «encuentra todos los errores» animó a los dos a buscar problemas adicionales (prioridades desconocidas). Detalle completo en la comparativa.
+
+### P-12 a P-16 · Segunda ronda con ChatGPT en modo «Pensar»
+- **Fase:** 2
+- **Herramienta:** ChatGPT (plan gratuito, modo «Pensar»)
+- **Técnica:** mismos prompts literales que en la primera ronda (C1, C3, G1, G2, G3)
+- **Objetivo:** comprobar cuánto cambian los resultados al activar el razonamiento.
+- **Resultado:** casos obligatorios 13/13. Media de los cinco prompts: 4,65, frente a 4,15 sin «Pensar» y 4,45 de Claude.
+- **Valoración:** el mismo prompt da resultados muy distintos según el modo del modelo. Al documentar una comparativa hay que indicar siempre el plan y el modo usados.
