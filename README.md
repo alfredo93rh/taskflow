@@ -11,6 +11,7 @@ Aplicación web para gestionar tareas: añadir, completar, eliminar, filtrar por
 - Añadir tareas mediante un formulario, con prioridad alta, media o baja.
 - Tareas ordenadas automáticamente por prioridad.
 - Marcar tareas como completadas (se muestran tachadas) y eliminarlas.
+- Borrar de una vez todas las tareas completadas, pidiendo confirmación antes.
 - Filtrar por todas, pendientes o completadas.
 - Panel de estadísticas actualizado en tiempo real.
 - Datos guardados en el navegador con LocalStorage: no se pierden al cerrar la página.
