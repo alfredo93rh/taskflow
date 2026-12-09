@@ -52,3 +52,12 @@ _Pendiente (fase 5)._
 - **Objetivo:** comprobar cuánto cambian los resultados al activar el razonamiento.
 - **Resultado:** casos obligatorios 13/13. Media de los cinco prompts: 4,65, frente a 4,15 sin «Pensar» y 4,45 de Claude.
 - **Valoración:** el mismo prompt da resultados muy distintos según el modo del modelo. Al documentar una comparativa hay que indicar siempre el plan y el modo usados.
+
+### P-17 a P-24 · Ejercicios con Cursor
+- **Fase:** 3
+- **Herramienta:** Cursor (plan gratuito, modelo Grok 4.7)
+- **Técnica:** preguntas con archivos como contexto (`@app.js`) en modo *Ask*; peticiones sobre código seleccionado y una funcionalidad con requisitos detallados en modo *Agent*.
+- **Objetivo:** probar el chat contextual (1.1–1.4), la edición de código concreto (2.1–2.3) y los cambios en varios archivos (3).
+- **Prompts:** recogidos literalmente en [flujo-trabajo-cursor.md](flujo-trabajo-cursor.md).
+- **Resultado:** todas las respuestas y cambios fueron correctos en lo esencial. Los fallos vinieron de seguir el prompt al pie de la letra.
+- **Valoración:** una lista de requisitos concretos (ejercicio 3) dio un resultado completo a la primera. En cambio, un prompt con una premisa falsa (2.2) se ejecutó sin cuestionarlo. Antes de pedir un cambio conviene comprobar que la petición tiene sentido.

@@ -6,13 +6,18 @@
 |---|---|
 | Versión de Cursor | _pendiente (menú Help → About)_ |
 | Sistema operativo | Windows |
-| Plan | _pendiente_ |
+| Plan | Gratuito |
 | Modelo de IA | Grok 4.7 (el mismo en todos los ejercicios) |
 | Fecha | 08/12/2026 |
 
 ### Primeras impresiones de la interfaz
 
-_Pendiente: parecido con VS Code, dónde están el chat y los modos, si importó la configuración de VS Code, etc._
+- Cursor está construido sobre VS Code: menús, explorador de archivos, terminal y atajos básicos son los mismos, así que la adaptación es inmediata.
+- Tiene **dos vistas**: una ventana de agentes (lista de repositorios y un cuadro para pedir tareas) y el editor clásico, al que se pasa con el botón **IDE**.
+- El chat tiene un **selector de modo**: *Ask* solo responde y *Agent* puede modificar archivos y ejecutar comandos. Para preguntar sin riesgo de cambios hay que elegir *Ask*.
+- Los cambios propuestos se muestran como diff en el propio editor, con botones *Undo* y *Keep*, y en un panel *Changes* con todo lo modificado.
+- Incluye un **navegador integrado** que el agente usa para probar la página.
+- Al principio es fácil equivocarse de carpeta: hay que abrir la raíz del proyecto (`taskflow`), no una subcarpeta.
 
 ---
 
@@ -115,6 +120,19 @@ Para probarlo: `npm run dev` en una terminal (para que Tailwind genere las clase
 | JSDoc de una función (2.1) | 5 min | 10 s + revisión | Resultado directamente usable |
 | Botón «Borrar completadas» (3) | 30–45 min (HTML, JS, pruebas y README) | 4 min 16 s + revisión | Quedó un detalle visual por corregir (estilo del botón desactivado) |
 
+## Tarea pendiente
+
+Quedó sin aplicar una corrección porque se **agotó el uso del plan gratuito** de Cursor (tras unos 8 prompts; el ejercicio 3, con 4 minutos de agente ejecutando comandos, consumió buena parte). Prompt preparado para cuando vuelva a estar disponible:
+
+```
+El botón "Borrar completadas" se ve igual cuando está desactivado. Añádele estilos disabled de Tailwind (opacidad reducida, cursor no permitido y sin efecto hover) y quita las clases aria-pressed, que en este botón no se usan.
+```
+
 ## Conclusiones
 
-_Pendiente._
+1. **El contexto del proyecto es la gran ventaja frente al chat web.** En la fase 2 había que copiar y pegar el código; en Cursor la IA lee los archivos reales y cita archivo y línea. Las respuestas del ejercicio 1 fueron correctas en 7–9 segundos.
+2. **La velocidad es real.** Un JSDoc en 10 s y una funcionalidad completa en tres archivos (botón «Borrar completadas») en algo más de 4 minutos, frente a una estimación de 30–45 minutos a mano.
+3. **Pero hace exactamente lo que se le pide, aunque la petición sea mejorable.** Aceptó una refactorización basada en una premisa falsa (2.2), colocó una función «al final del archivo» aunque quedara fuera de su sección (2.3) y copió clases que no tenían sentido en el botón (3). La calidad del resultado depende mucho de la calidad del prompt.
+4. **Los errores que quedan son sutiles.** Nada se rompió, pero el botón desactivado no se distingue visualmente. Son fallos que solo se ven revisando el diff con atención y probando la aplicación: la revisión humana sigue siendo imprescindible.
+5. **El modo Agent actúa sobre el equipo, no solo sobre los archivos.** Levantó un servidor, provocó un aviso del cortafuegos, creó y borró un script y usó Git por su cuenta. Es potente para autoverificarse, pero conviene leer qué comandos ejecuta y trabajar siempre en una rama de Git para poder deshacer.
+6. **Limitaciones prácticas:** la versión probada no tiene la edición inline clásica (`Ctrl + K` añade la selección al chat) y el plan gratuito se agota rápido con el modo Agent. Para un uso continuado haría falta un plan de pago.
