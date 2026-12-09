@@ -61,3 +61,19 @@ _Pendiente (fase 5)._
 - **Prompts:** recogidos literalmente en [flujo-trabajo-cursor.md](flujo-trabajo-cursor.md).
 - **Resultado:** todas las respuestas y cambios fueron correctos en lo esencial. Los fallos vinieron de seguir el prompt al pie de la letra.
 - **Valoración:** una lista de requisitos concretos (ejercicio 3) dio un resultado completo a la primera. En cambio, un prompt con una premisa falsa (2.2) se ejecutó sin cuestionarlo. Antes de pedir un cambio conviene comprobar que la petición tiene sentido.
+
+### P-25 · Propuesta de refactorización antes de aplicar cambios
+- **Fase:** 4
+- **Herramienta:** Claude (Opus 5.5)
+- **Técnica:** pedir primero un análisis y una lista de cambios, y aplicar solo los aprobados.
+- **Objetivo:** refactorizar `app.js`, mejorar las validaciones y documentarlo con JSDoc.
+- **Resultado:** 5 refactorizaciones, 4 validaciones que corrigen fallos reales y JSDoc en las 28 funciones. 26/26 pruebas automáticas correctas.
+- **Valoración:** separar «proponer» de «aplicar» permitió decidir cada cambio, por ejemplo no rechazar tareas duplicadas. Se evita así el problema de la fase 3, donde la IA ejecutaba el prompt al pie de la letra.
+
+### P-26 a P-30 · Consultas contextuales con el servidor MCP
+- **Fase:** 4
+- **Herramienta:** Claude Desktop con el servidor MCP `filesystem`
+- **Técnica:** preguntas en lenguaje natural sin adjuntar ni pegar archivos; la IA los lee a través del servidor.
+- **Prompts:** recogidos en [refactorizacion-mcp.md](refactorizacion-mcp.md).
+- **Resultado:** 5 de 5 consultas correctas, con un error de interpretación en M3.
+- **Valoración:** las preguntas que obligan a cruzar varios archivos («¿el README describe lo que hace el código?») son las que más aprovechan el acceso al proyecto.
