@@ -41,6 +41,7 @@ const botonesFiltro = {
   pendientes: document.getElementById('filtro-pendientes'),
   completadas: document.getElementById('filtro-completadas'),
 };
+const botonBorrarCompletadas = document.getElementById('borrar-completadas');
 
 
 // ===== ESTADO DE LA APLICACIÓN =====
@@ -52,6 +53,18 @@ let idTareaNueva = null;       // la última tarea añadida (para animarla)
 
 // ===== PERSISTENCIA (LocalStorage) =====
 
+/**
+ * Lee las tareas guardadas en el navegador.
+ * Las que no tienen una prioridad válida pasan a "media".
+ * Si los datos no se pueden leer, devuelve una lista vacía.
+ * @returns {Array<{
+ *   id: string,
+ *   texto: string,
+ *   completada: boolean,
+ *   prioridad: 'alta' | 'media' | 'baja',
+ *   fechaCreacion: string
+ * }>} Lista de tareas listas para usar.
+ */
 function cargarTareas() {
   try {
     const datos = localStorage.getItem(CLAVE_STORAGE);
@@ -172,12 +185,17 @@ function renderizarTareas() {
 }
 
 function actualizarEstadisticas() {
-  const total = tareas.length;
-  const completadas = tareas.filter((tarea) => tarea.completada).length;
+  let completadas = 0;
 
+  for (const tarea of tareas) {
+    if (tarea.completada) completadas++;
+  }
+
+  const total = tareas.length;
   statTotal.textContent = total;
   statPendientes.textContent = total - completadas;
   statCompletadas.textContent = completadas;
+  botonBorrarCompletadas.disabled = completadas === 0;
 }
 
 function actualizarBotonesFiltro() {
@@ -227,6 +245,25 @@ function eliminarTarea(id) {
   inputTarea.focus();
 }
 
+function borrarCompletadas() {
+  const cantidad = tareas.filter((tarea) => tarea.completada).length;
+  if (cantidad === 0) return;
+
+  const mensaje = cantidad === 1
+    ? '¿Seguro que quieres borrar la tarea completada?'
+    : `¿Seguro que quieres borrar las ${cantidad} tareas completadas?`;
+  if (!confirm(mensaje)) return;
+
+  tareas = tareas.filter((tarea) => !tarea.completada);
+  guardarTareas();
+  actualizarPantalla();
+  anunciar(
+    cantidad === 1
+      ? 'Se ha borrado 1 tarea completada'
+      : `Se han borrado ${cantidad} tareas completadas`
+  );
+}
+
 function cambiarFiltro(nombre) {
   filtroActual = nombre;
   actualizarPantalla();
@@ -270,6 +307,22 @@ for (const [nombre, boton] of Object.entries(botonesFiltro)) {
   boton.addEventListener('click', () => cambiarFiltro(nombre));
 }
 
+botonBorrarCompletadas.addEventListener('click', borrarCompletadas);
+
 
 // ===== ARRANQUE =====
 actualizarPantalla();
+
+
+// Cuenta las tareas pendientes de cada prioridad
+function contarPorPrioridad(tareas) {
+  const recuento = { alta: 0, media: 0, baja: 0 };
+
+  for (const tarea of tareas) {
+    if (!tarea.completada && recuento[tarea.prioridad] !== undefined) {
+      recuento[tarea.prioridad]++;
+    }
+  }
+
+  return recuento;
+}
