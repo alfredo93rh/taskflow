@@ -120,9 +120,9 @@ Para probarlo: `npm run dev` en una terminal (para que Tailwind genere las clase
 | JSDoc de una función (2.1) | 5 min | 10 s + revisión | Resultado directamente usable |
 | Botón «Borrar completadas» (3) | 30–45 min (HTML, JS, pruebas y README) | 4 min 16 s + revisión | Quedó un detalle visual por corregir (estilo del botón desactivado) |
 
-## Tarea pendiente
+## Tarea pendiente (resuelta en la fase 4)
 
-Quedó sin aplicar una corrección porque se **agotó el uso del plan gratuito** de Cursor (tras unos 8 prompts; el ejercicio 3, con 4 minutos de agente ejecutando comandos, consumió buena parte). Prompt preparado para cuando vuelva a estar disponible:
+Quedó sin aplicar una corrección porque se **agotó el uso del plan gratuito** de Cursor (tras unos 8 prompts; el ejercicio 3, con 4 minutos de agente ejecutando comandos, consumió buena parte). Finalmente se corrigió en la fase 4, dentro de la refactorización (ver [refactorizacion-mcp.md](refactorizacion-mcp.md)). Prompt que se había preparado:
 
 ```
 El botón "Borrar completadas" se ve igual cuando está desactivado. Añádele estilos disabled de Tailwind (opacidad reducida, cursor no permitido y sin efecto hover) y quita las clases aria-pressed, que en este botón no se usan.

@@ -25,10 +25,10 @@
         <main class="flex-1 flex flex-col gap-6">
             <section class="bg-superficie rounded-lg shadow-md p-4 md:p-6">
                 <h2 class="text-xl font-bold mb-4">Añadir tarea</h2>
-                <form id="form-tarea" class="flex flex-wrap items-center gap-2">
+                <form id="form-tarea" class="flex flex-wrap items-center gap-2" novalidate>
                     <label for="input-tarea" class="w-full md:w-auto">Nueva tarea</label>
                     <input type="text" id="input-tarea" name="tarea" placeholder="Ej: Regar las plantas" maxlength="100"
-                        autocomplete="off" required
+                        autocomplete="off" required aria-describedby="error-tarea"
                         class="flex-1 min-w-0 px-4 py-2 rounded-lg border border-borde bg-fondo transition focus:outline-none focus:border-primario focus:ring-3 focus:ring-primario/20 focus:bg-superficie">
                     <label for="select-prioridad" class="sr-only">Prioridad</label>
                     <select id="select-prioridad" name="prioridad"
@@ -41,6 +41,7 @@
                         class="w-full sm:w-auto px-4 py-2 rounded-lg bg-primario text-white font-semibold transition hover:bg-primario-hover">
                         Añadir
                     </button>
+                    <p id="error-tarea" class="w-full text-sm text-peligro" hidden></p>
                 </form>
             </section>
 
@@ -79,7 +80,7 @@
                 <p class="flex justify-between py-2">Completadas: <span id="stat-completadas" class="font-bold text-primario">0</span></p>
             </div>
             <button type="button" id="borrar-completadas" disabled
-                class="flex-1 sm:flex-none px-2 sm:px-4 py-2 rounded-lg border border-borde bg-fondo transition hover:border-primario hover:text-primario aria-pressed:bg-primario aria-pressed:border-primario aria-pressed:text-white aria-pressed:hover:bg-primario-hover aria-pressed:hover:text-white">
+                class="px-4 py-2 rounded-lg border border-borde bg-fondo transition hover:border-primario hover:text-primario disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-borde disabled:hover:text-texto">
                 Borrar completadas
             </button>
         </aside>
@@ -106,4 +107,4 @@
 
 </body>
 
-</html>
+</html>
