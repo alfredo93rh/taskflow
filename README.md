@@ -9,6 +9,7 @@ Aplicación web para gestionar tareas: añadir, editar, completar, eliminar, bus
 ## Características
 
 - Añadir tareas mediante un formulario, con prioridad alta, media o baja.
+- Consultar cuánto tiempo hace que se creó cada tarea.
 - Tareas ordenadas automáticamente por prioridad.
 - Marcar tareas como completadas (se muestran tachadas), volver a dejarlas pendientes y eliminarlas.
 - Editar el texto de una tarea con el botón «Editar» (Enter guarda y Escape cancela).

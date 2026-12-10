@@ -261,10 +261,14 @@ function guardarYActualizar() {
 // ===== MODELO DE DATOS =====
 
 /**
- * Genera un identificador único a partir de la hora actual y un número aleatorio.
+ * Genera un identificador único con Web Crypto, cuando está disponible,
+ * o mediante la hora actual y un número aleatorio como alternativa.
  * @returns {string} Identificador de la tarea.
  */
 function generarId() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
 
@@ -313,6 +317,79 @@ function contarCompletadas() {
  */
 function pluralizar(cantidad, singular, plural) {
   return cantidad === 1 ? singular : plural;
+}
+
+
+/**
+ * Convierte una fecha ISO en un texto relativo (por ejemplo, "hace 5 minutos").
+ * @param {string} fechaISO - Fecha que se quiere formatear.
+ * @param {Date} [ahora] - Fecha de referencia (por defecto, el momento actual).
+ * @returns {string} Fecha relativa, o un texto vacío si la fecha no es válida.
+ */
+function formatearFechaRelativa(fechaISO, ahora = new Date()) {
+  const fecha = new Date(fechaISO);
+
+  if (Number.isNaN(fecha.getTime())) {
+    return '';
+  }
+
+  const diferencia = ahora.getTime() - fecha.getTime();
+
+  if (diferencia < 0 || diferencia < 60_000) {
+    return 'hace un momento';
+  }
+
+  const minutos = Math.floor(diferencia / 60_000);
+
+  if (minutos < 60) {
+    return minutos === 1
+      ? 'hace 1 minuto'
+      : `hace ${minutos} minutos`;
+  }
+
+  const horas = Math.floor(diferencia / 3_600_000);
+
+  if (fecha.toDateString() === ahora.toDateString()) {
+    return horas === 1
+      ? 'hace 1 hora'
+      : `hace ${horas} horas`;
+  }
+
+  const inicioHoy = new Date(
+    ahora.getFullYear(),
+    ahora.getMonth(),
+    ahora.getDate()
+  );
+
+  const inicioFecha = new Date(
+    fecha.getFullYear(),
+    fecha.getMonth(),
+    fecha.getDate()
+  );
+
+  const dias = Math.round(
+    (inicioHoy.getTime() - inicioFecha.getTime()) / 86_400_000
+  );
+
+  if (dias === 1) {
+    return 'ayer';
+  }
+
+  if (dias >= 2 && dias <= 6) {
+    return `hace ${dias} días`;
+  }
+
+  /** @type {Intl.DateTimeFormatOptions} */
+  const opciones = {
+    day: 'numeric',
+    month: 'long',
+  };
+
+  if (fecha.getFullYear() !== ahora.getFullYear()) {
+    opciones.year = 'numeric';
+  }
+
+  return `el ${new Intl.DateTimeFormat('es-ES', opciones).format(fecha)}`;
 }
 
 
@@ -451,10 +528,23 @@ function crearElementoTarea(tarea) {
 
   const check = /** @type {HTMLInputElement} */ (copia.querySelector('.tarea-check'));
   check.checked = tarea.completada;
+  check.setAttribute('aria-label', tarea.texto);
 
   // textContent para que el texto se muestre tal cual (protección contra XSS)
   const texto = /** @type {HTMLElement} */ (copia.querySelector('.tarea-texto'));
   texto.textContent = tarea.texto;
+
+  const fechaCreacion = new Date(tarea.fechaCreacion);
+  const textoFecha = /** @type {HTMLTimeElement} */ (copia.querySelector('.tarea-fecha'));
+  if (!Number.isNaN(fechaCreacion.getTime())) {
+    textoFecha.textContent = formatearFechaRelativa(tarea.fechaCreacion);
+    textoFecha.dateTime = tarea.fechaCreacion;
+    textoFecha.title = fechaCreacion.toLocaleString('es-ES', {
+      dateStyle: 'full',
+      timeStyle: 'short',
+    });
+    textoFecha.hidden = false;
+  }
 
   const datosPrioridad = PRIORIDADES[tarea.prioridad];
   const etiquetaPrioridad = /** @type {HTMLElement} */ (copia.querySelector('.tarea-prioridad'));

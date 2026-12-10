@@ -119,9 +119,10 @@
 
     <template id="plantilla-tarea">
         <li class="tarea flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4 transition hover:bg-fondo">
-            <label class="tarea-etiqueta flex flex-1 basis-full sm:basis-0 min-w-0 items-center gap-2 cursor-pointer">
+            <label class="tarea-etiqueta flex flex-wrap flex-1 basis-full sm:basis-0 min-w-0 items-center gap-2 cursor-pointer">
                 <input type="checkbox" class="tarea-check peer size-4.5 shrink-0 accent-exito cursor-pointer">
-                <span class="tarea-texto break-words peer-checked:line-through peer-checked:text-texto-suave">Texto de la tarea</span>
+                <span class="tarea-texto min-w-0 flex-1 break-words peer-checked:line-through peer-checked:text-texto-suave">Texto de la tarea</span>
+                <time class="tarea-fecha basis-full text-xs text-texto-suave" hidden></time>
             </label>
             <span class="tarea-prioridad shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold"></span>
             <div class="flex shrink-0 gap-1">
