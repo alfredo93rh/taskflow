@@ -141,4 +141,4 @@ En la primera versión, en móvil, el texto de las tareas quedaba aplastado en u
 | Tipos con TypeScript en modo estricto | Sin errores |
 | Pruebas de la fase 4, para comprobar que no se ha roto nada ([`pruebas-refactorizacion.js`](anexos/fase-4/pruebas-refactorizacion.js)) | **26 de 26** |
 | Pruebas nuevas ([`pruebas-ampliaciones.js`](anexos/fase-5/pruebas-ampliaciones.js)): contadores, filtros combinados, búsqueda sin tildes, edición con Enter y Escape, validación, foco, borrador conservado, XSS al editar y etiqueta de prioridad accesible | **33 de 33** |
-| Prueba manual del autor | _pendiente_ |
+| Prueba manual del autor (tras `npm run build`) | Correcta: búsqueda, filtros por prioridad y edición funcionan en el navegador |

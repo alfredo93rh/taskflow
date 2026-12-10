@@ -16,6 +16,7 @@ TaskFlow es una aplicación web de gestión de tareas hecha con HTML5, Tailwind 
 | [anexos/fase-2](anexos/fase-2/) | Respuestas originales de ChatGPT y Claude y archivos generados | 2 |
 | [anexos/fase-3](anexos/fase-3/) | Respuestas del chat de Cursor y capturas de los ejercicios | 3 |
 | [anexos/fase-4](anexos/fase-4/) | Pruebas automáticas, respuestas de las consultas MCP y capturas | 4 |
+| [anexos/fase-5](anexos/fase-5/) | Respuestas de los experimentos de prompts, reto de la fecha, pruebas, capturas de las ampliaciones y de Copilot | 5 |
 | [prompts.md](prompts.md) | Registro de prompts y técnicas de ingeniería de prompts (roles, few-shot) | 2–5 |
 | [experimentos.md](experimentos.md) | Problemas resueltos con y sin IA, y nuevas funciones de TaskFlow | 5 |
 | [reflexion-final.md](reflexion-final.md) | Riesgos, beneficios y comparativa GitHub Copilot frente a Cursor | 5 |
@@ -26,7 +27,7 @@ TaskFlow es una aplicación web de gestión de tareas hecha con HTML5, Tailwind 
 - [x] Fase 2: comparativa de asistentes
 - [x] Fase 3: flujo de trabajo con Cursor
 - [x] Fase 4: refactorización y servidores MCP
-- [ ] Fase 5: ingeniería de prompts, experimentos y reflexión final
+- [x] Fase 5: ingeniería de prompts, experimentos y reflexión final
 
 ## Herramientas utilizadas
 
@@ -35,7 +36,7 @@ TaskFlow es una aplicación web de gestión de tareas hecha con HTML5, Tailwind 
 | ChatGPT | Comparativa de asistentes | Usado (plan gratuito, con y sin modo «Pensar») |
 | Claude | Comparativa de asistentes y apoyo en el desarrollo | En uso (Pro, Opus 5.5) |
 | Cursor | Editor con IA integrada | Usado (plan gratuito, modelo Grok 4.7) |
-| GitHub Copilot | Comparativa con Cursor | Pendiente |
+| GitHub Copilot | Comparativa con Cursor | Usado (plan gratuito, Copilot Fusion) |
 | Servidor MCP (sistema de archivos) | Consultas contextuales sobre el repositorio | Usado (Claude Desktop) |
 
 ## Criterios de documentación

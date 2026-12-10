@@ -77,3 +77,24 @@ _Pendiente (fase 5)._
 - **Prompts:** recogidos en [refactorizacion-mcp.md](refactorizacion-mcp.md).
 - **Resultado:** 5 de 5 consultas correctas, con un error de interpretación en M3.
 - **Valoración:** las preguntas que obligan a cruzar varios archivos («¿el README describe lo que hace el código?») son las que más aprovechan el acceso al proyecto.
+
+### P-31 a P-34 · Experimentos de ingeniería de prompts
+- **Fase:** 5
+- **Herramienta:** ChatGPT (plan gratuito, sin «Pensar»)
+- **Técnicas:** few-shot (P1) y rol con criterios y formato de salida (P2), cada uno comparado con un prompt simple.
+- **Prompts y resultados:** en [experimentos.md](experimentos.md).
+- **Valoración:** con ejemplos, el formato fue exacto; con rol y criterios, apareció el fallo real que la versión simple no vio.
+
+### P-35 · Reto con IA: `formatearFechaRelativa`
+- **Fase:** 5
+- **Herramienta:** ChatGPT (plan gratuito, sin «Pensar»)
+- **Técnica:** especificación detallada de las reglas, incluido el caso difícil («ayer» por días de calendario).
+- **Resultado:** 16/16 pruebas a la primera en ~18 s, frente a 0/16 en más de 30 min sin IA.
+- **Valoración:** describir bien el problema fue tan importante como la IA: la regla difícil estaba explicada en el prompt.
+
+### P-36 a P-41 · Ejercicios con GitHub Copilot
+- **Fase:** 5
+- **Herramienta:** GitHub Copilot (plan gratuito, Copilot Fusion), permisos manuales.
+- **Técnica:** los mismos tres tipos de ejercicio que con Cursor (pregunta en el chat, edición sobre una selección y tarea de agente con requisitos), más dos correcciones iterativas.
+- **Prompts y resultados:** en [reflexion-final.md](reflexion-final.md).
+- **Valoración:** las correcciones funcionaron mejor cuando el prompt **explicaba la causa del fallo** («el span rompe el selector peer-checked porque…»). En la edición sobre el código, lo que no se selecciona no se cambia.
