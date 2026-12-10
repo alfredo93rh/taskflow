@@ -19,11 +19,15 @@ Todos los prompts relevantes usados durante el proyecto, con su resultado.
 
 ### Definición de roles
 
-_Pendiente (fase 5)._
+Consiste en indicar al asistente **qué papel debe adoptar** (por ejemplo, «revisor de código senior especializado en accesibilidad») junto con los **criterios** que debe seguir y el **formato** de la respuesta. Así se centra en lo que interesa y evita respuestas genéricas.
+
+En el experimento P2 de la fase 5, el mismo código revisado con «Revisa este código» recibió un «8,5/10» sin detectar el fallo real, mientras que con el rol de experto en accesibilidad, criterios WCAG y formato de tabla se encontró el `aria-label` mal colocado. Detalle en [experimentos.md](experimentos.md).
 
 ### Few-shot prompting
 
-_Pendiente (fase 5)._
+Consiste en incluir en el prompt **algunos ejemplos** del resultado que se espera, para que el modelo imite su formato, tono y longitud. Es la técnica adecuada cuando importa seguir una convención concreta.
+
+En el experimento P1 de la fase 5, sin ejemplos el mensaje de commit no seguía el formato del proyecto; con tres commits reales como ejemplo, la respuesta fue exactamente `fix: estilos del botón Borrar completadas (fase 4)`. Detalle en [experimentos.md](experimentos.md).
 
 ## Prompts utilizados
 
