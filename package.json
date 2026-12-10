@@ -2,7 +2,6 @@
   "name": "taskflow",
   "version": "1.0.0",
   "description": "Aplicación web para gestionar tareas: añadir, completar, filtrar y consultar estadísticas en tiempo real.",
-  "main": "index.js",
   "scripts": {
     "dev": "tailwindcss -i ./src/input.css -o ./css/output.css --watch",
     "build": "tailwindcss -i ./src/input.css -o ./css/output.css --minify"
@@ -23,4 +22,4 @@
     "@tailwindcss/cli": "^4.3.5",
     "tailwindcss": "^4.3.5"
   }
-}
+}

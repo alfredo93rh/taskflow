@@ -47,7 +47,13 @@
 
             <nav aria-label="Filtros de tareas" class="bg-superficie rounded-lg shadow-md p-4 md:p-6">
                 <h2 class="text-xl font-bold mb-4">Filtrar tareas</h2>
-                <div class="flex gap-2">
+
+                <label for="buscar-tarea" class="block mb-1">Buscar</label>
+                <input type="search" id="buscar-tarea" placeholder="Ej: plantas" autocomplete="off" maxlength="100"
+                    class="w-full px-4 py-2 rounded-lg border border-borde bg-fondo transition focus:outline-none focus:border-primario focus:ring-3 focus:ring-primario/20 focus:bg-superficie mb-4">
+
+                <p id="titulo-filtro-estado" class="text-sm text-texto-suave mb-1">Estado</p>
+                <div role="group" aria-labelledby="titulo-filtro-estado" class="flex gap-2 mb-4">
                     <button type="button" id="filtro-todas" aria-pressed="true"
                         class="flex-1 sm:flex-none px-2 sm:px-4 py-2 rounded-lg border border-borde bg-fondo transition hover:border-primario hover:text-primario aria-pressed:bg-primario aria-pressed:border-primario aria-pressed:text-white aria-pressed:hover:bg-primario-hover aria-pressed:hover:text-white">
                         Todas
@@ -59,6 +65,26 @@
                     <button type="button" id="filtro-completadas" aria-pressed="false"
                         class="flex-1 sm:flex-none px-2 sm:px-4 py-2 rounded-lg border border-borde bg-fondo transition hover:border-primario hover:text-primario aria-pressed:bg-primario aria-pressed:border-primario aria-pressed:text-white aria-pressed:hover:bg-primario-hover aria-pressed:hover:text-white">
                         Completadas
+                    </button>
+                </div>
+
+                <p id="titulo-filtro-prioridad" class="text-sm text-texto-suave mb-1">Prioridad (entre paréntesis, tareas pendientes)</p>
+                <div role="group" aria-labelledby="titulo-filtro-prioridad" class="flex flex-wrap gap-2">
+                    <button type="button" id="filtro-prioridad-todas" aria-pressed="true"
+                        class="whitespace-nowrap flex-1 sm:flex-none px-2 sm:px-4 py-2 rounded-lg border border-borde bg-fondo transition hover:border-primario hover:text-primario aria-pressed:bg-primario aria-pressed:border-primario aria-pressed:text-white aria-pressed:hover:bg-primario-hover aria-pressed:hover:text-white">
+                        Todas
+                    </button>
+                    <button type="button" id="filtro-prioridad-alta" aria-pressed="false"
+                        class="whitespace-nowrap flex-1 sm:flex-none px-2 sm:px-4 py-2 rounded-lg border border-borde bg-fondo transition hover:border-primario hover:text-primario aria-pressed:bg-primario aria-pressed:border-primario aria-pressed:text-white aria-pressed:hover:bg-primario-hover aria-pressed:hover:text-white">
+                        Alta <span class="contador-prioridad" data-prioridad="alta"></span>
+                    </button>
+                    <button type="button" id="filtro-prioridad-media" aria-pressed="false"
+                        class="whitespace-nowrap flex-1 sm:flex-none px-2 sm:px-4 py-2 rounded-lg border border-borde bg-fondo transition hover:border-primario hover:text-primario aria-pressed:bg-primario aria-pressed:border-primario aria-pressed:text-white aria-pressed:hover:bg-primario-hover aria-pressed:hover:text-white">
+                        Media <span class="contador-prioridad" data-prioridad="media"></span>
+                    </button>
+                    <button type="button" id="filtro-prioridad-baja" aria-pressed="false"
+                        class="whitespace-nowrap flex-1 sm:flex-none px-2 sm:px-4 py-2 rounded-lg border border-borde bg-fondo transition hover:border-primario hover:text-primario aria-pressed:bg-primario aria-pressed:border-primario aria-pressed:text-white aria-pressed:hover:bg-primario-hover aria-pressed:hover:text-white">
+                        Baja <span class="contador-prioridad" data-prioridad="baja"></span>
                     </button>
                 </div>
             </nav>
@@ -92,19 +118,44 @@
     </footer>
 
     <template id="plantilla-tarea">
-        <li class="tarea flex items-center justify-between gap-4 py-4 transition hover:bg-fondo">
-            <label class="tarea-etiqueta flex flex-1 min-w-0 items-center gap-2 cursor-pointer">
+        <li class="tarea flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4 transition hover:bg-fondo">
+            <label class="tarea-etiqueta flex flex-wrap flex-1 basis-full sm:basis-0 min-w-0 items-center gap-2 cursor-pointer">
                 <input type="checkbox" class="tarea-check peer size-4.5 shrink-0 accent-exito cursor-pointer">
-                <span class="tarea-texto break-words peer-checked:line-through peer-checked:text-texto-suave">Texto de la tarea</span>
+                <span class="tarea-texto min-w-0 flex-1 break-words peer-checked:line-through peer-checked:text-texto-suave">Texto de la tarea</span>
+                <time class="tarea-fecha basis-full text-xs text-texto-suave" hidden></time>
             </label>
             <span class="tarea-prioridad shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold"></span>
-            <button type="button"
-                class="tarea-eliminar shrink-0 px-4 py-2 rounded-lg text-sm text-peligro transition hover:bg-red-100">
-                Eliminar
-            </button>
+            <div class="flex shrink-0 gap-1">
+                <button type="button"
+                    class="tarea-editar px-3 py-2 rounded-lg text-sm text-primario transition hover:bg-primario/10">
+                    Editar
+                </button>
+                <button type="button"
+                    class="tarea-eliminar px-3 py-2 rounded-lg text-sm text-peligro transition hover:bg-red-100">
+                    Eliminar
+                </button>
+            </div>
+        </li>
+    </template>
+
+    <template id="plantilla-edicion">
+        <li class="tarea py-4">
+            <form class="tarea-form-edicion flex flex-wrap items-center gap-2" novalidate>
+                <input type="text" class="tarea-input-edicion flex-1 basis-full sm:basis-0 min-w-0 px-4 py-2 rounded-lg border border-borde bg-fondo transition focus:outline-none focus:border-primario focus:ring-3 focus:ring-primario/20 focus:bg-superficie"
+                    maxlength="100" autocomplete="off" required>
+                <button type="submit"
+                    class="px-4 py-2 rounded-lg bg-primario text-white text-sm font-semibold transition hover:bg-primario-hover">
+                    Guardar
+                </button>
+                <button type="button"
+                    class="tarea-cancelar-edicion px-4 py-2 rounded-lg border border-borde text-sm transition hover:border-primario hover:text-primario">
+                    Cancelar
+                </button>
+                <p class="tarea-error-edicion w-full text-sm text-peligro" hidden></p>
+            </form>
         </li>
     </template>
 
 </body>
 
-</html>
+</html>

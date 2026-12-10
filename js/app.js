@@ -16,6 +16,11 @@
  */
 
 /**
+ * Filtro de prioridad: todas o una prioridad concreta.
+ * @typedef {'todas' | Prioridad} FiltroPrioridad
+ */
+
+/**
  * Tarea guardada en la aplicación.
  * @typedef {Object} Tarea
  * @property {string} id - Identificador único.
@@ -80,6 +85,16 @@ const botonesFiltro = {
   pendientes: /** @type {HTMLButtonElement} */ (document.getElementById('filtro-pendientes')),
   completadas: /** @type {HTMLButtonElement} */ (document.getElementById('filtro-completadas')),
 };
+/** @type {Record<FiltroPrioridad, HTMLButtonElement>} */
+const botonesFiltroPrioridad = {
+  todas: /** @type {HTMLButtonElement} */ (document.getElementById('filtro-prioridad-todas')),
+  alta: /** @type {HTMLButtonElement} */ (document.getElementById('filtro-prioridad-alta')),
+  media: /** @type {HTMLButtonElement} */ (document.getElementById('filtro-prioridad-media')),
+  baja: /** @type {HTMLButtonElement} */ (document.getElementById('filtro-prioridad-baja')),
+};
+const contadoresPrioridad = /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.contador-prioridad'));
+const buscador = /** @type {HTMLInputElement} */ (document.getElementById('buscar-tarea'));
+const plantillaEdicion = /** @type {HTMLTemplateElement} */ (document.getElementById('plantilla-edicion'));
 const botonBorrarCompletadas = /** @type {HTMLButtonElement} */ (document.getElementById('borrar-completadas'));
 
 
@@ -89,8 +104,17 @@ const botonBorrarCompletadas = /** @type {HTMLButtonElement} */ (document.getEle
 let tareas = cargarTareas();   // lista de todas las tareas
 /** @type {Filtro} */
 let filtroActual = 'todas';    // filtro seleccionado
+/** @type {FiltroPrioridad} */
+let filtroPrioridad = 'todas'; // filtro de prioridad seleccionado
+let textoBusqueda = '';        // texto del buscador, ya normalizado
 /** @type {string | null} */
 let idTareaNueva = null;       // la última tarea añadida (para animarla)
+/** @type {string | null} */
+let idTareaEditando = null;    // la tarea que se está editando, si hay alguna
+let textoEdicion = '';         // lo que el usuario lleva escrito al editar
+let enfocarEdicion = false;    // poner el foco en el campo de edición al pintar
+/** @type {ReturnType<typeof setTimeout> | undefined} */
+let temporizadorBusqueda;      // retrasa el aviso de resultados de búsqueda
 
 
 // ===== VALIDACIÓN =====
@@ -111,6 +135,15 @@ function esPrioridad(valor) {
  */
 function esFiltro(valor) {
   return typeof valor === 'string' && Object.hasOwn(MENSAJES_VACIO, valor);
+}
+
+/**
+ * Comprueba si un valor es un filtro de prioridad conocido.
+ * @param {unknown} valor - Valor que se quiere comprobar.
+ * @returns {valor is FiltroPrioridad} `true` si es `'todas'` o una prioridad.
+ */
+function esFiltroPrioridad(valor) {
+  return valor === 'todas' || esPrioridad(valor);
 }
 
 /**
@@ -228,10 +261,14 @@ function guardarYActualizar() {
 // ===== MODELO DE DATOS =====
 
 /**
- * Genera un identificador único a partir de la hora actual y un número aleatorio.
+ * Genera un identificador único con Web Crypto, cuando está disponible,
+ * o mediante la hora actual y un número aleatorio como alternativa.
  * @returns {string} Identificador de la tarea.
  */
 function generarId() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
 
@@ -283,6 +320,95 @@ function pluralizar(cantidad, singular, plural) {
 }
 
 
+/**
+ * Convierte una fecha ISO en un texto relativo (por ejemplo, "hace 5 minutos").
+ * @param {string} fechaISO - Fecha que se quiere formatear.
+ * @param {Date} [ahora] - Fecha de referencia (por defecto, el momento actual).
+ * @returns {string} Fecha relativa, o un texto vacío si la fecha no es válida.
+ */
+function formatearFechaRelativa(fechaISO, ahora = new Date()) {
+  const fecha = new Date(fechaISO);
+
+  if (Number.isNaN(fecha.getTime())) {
+    return '';
+  }
+
+  const diferencia = ahora.getTime() - fecha.getTime();
+
+  if (diferencia < 0 || diferencia < 60_000) {
+    return 'hace un momento';
+  }
+
+  const minutos = Math.floor(diferencia / 60_000);
+
+  if (minutos < 60) {
+    return minutos === 1
+      ? 'hace 1 minuto'
+      : `hace ${minutos} minutos`;
+  }
+
+  const horas = Math.floor(diferencia / 3_600_000);
+
+  if (fecha.toDateString() === ahora.toDateString()) {
+    return horas === 1
+      ? 'hace 1 hora'
+      : `hace ${horas} horas`;
+  }
+
+  const inicioHoy = new Date(
+    ahora.getFullYear(),
+    ahora.getMonth(),
+    ahora.getDate()
+  );
+
+  const inicioFecha = new Date(
+    fecha.getFullYear(),
+    fecha.getMonth(),
+    fecha.getDate()
+  );
+
+  const dias = Math.round(
+    (inicioHoy.getTime() - inicioFecha.getTime()) / 86_400_000
+  );
+
+  if (dias === 1) {
+    return 'ayer';
+  }
+
+  if (dias >= 2 && dias <= 6) {
+    return `hace ${dias} días`;
+  }
+
+  /** @type {Intl.DateTimeFormatOptions} */
+  const opciones = {
+    day: 'numeric',
+    month: 'long',
+  };
+
+  if (fecha.getFullYear() !== ahora.getFullYear()) {
+    opciones.year = 'numeric';
+  }
+
+  return `el ${new Intl.DateTimeFormat('es-ES', opciones).format(fecha)}`;
+}
+
+
+/**
+ * Prepara un texto para compararlo en la búsqueda: minúsculas, sin tildes
+ * ni diéresis y sin espacios sobrantes.
+ * @param {string} texto - Texto original.
+ * @returns {string} Texto normalizado.
+ */
+function normalizarParaBusqueda(texto) {
+  return texto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, ' ');
+}
+
+
 // ===== ACCESIBILIDAD =====
 
 /**
@@ -324,17 +450,27 @@ function limpiarErrorTarea() {
 // ===== FILTROS Y ORDEN =====
 
 /**
- * Devuelve las tareas que corresponden al filtro activo, ordenadas por
- * prioridad. No modifica la lista original.
+ * Devuelve las tareas que corresponden a los filtros activos (estado,
+ * prioridad y búsqueda), ordenadas por prioridad. No modifica la lista original.
  * @returns {Tarea[]} Tareas visibles.
  */
 function obtenerTareasFiltradas() {
   let resultado = tareas;
 
   if (filtroActual === 'pendientes') {
-    resultado = tareas.filter((tarea) => !tarea.completada);
+    resultado = resultado.filter((tarea) => !tarea.completada);
   } else if (filtroActual === 'completadas') {
-    resultado = tareas.filter((tarea) => tarea.completada);
+    resultado = resultado.filter((tarea) => tarea.completada);
+  }
+
+  if (filtroPrioridad !== 'todas') {
+    resultado = resultado.filter((tarea) => tarea.prioridad === filtroPrioridad);
+  }
+
+  if (textoBusqueda !== '') {
+    resultado = resultado.filter((tarea) =>
+      normalizarParaBusqueda(tarea.texto).includes(textoBusqueda)
+    );
   }
 
   // Ordenar por prioridad: primero las altas, luego medias, luego bajas.
@@ -346,7 +482,6 @@ function obtenerTareasFiltradas() {
 
 /**
  * Cuenta las tareas pendientes de cada prioridad.
- * (Preparada para los filtros por prioridad de la fase 5.)
  * @param {Tarea[]} listaTareas - Tareas que se quieren contar.
  * @returns {Record<Prioridad, number>} Número de pendientes por prioridad.
  */
@@ -361,6 +496,14 @@ function contarPorPrioridad(listaTareas) {
   }
 
   return recuento;
+}
+
+/**
+ * Indica si hay activo algún filtro además del de estado.
+ * @returns {boolean} `true` si hay búsqueda o filtro de prioridad.
+ */
+function hayFiltrosAdicionales() {
+  return filtroPrioridad !== 'todas' || textoBusqueda !== '';
 }
 
 
@@ -385,19 +528,65 @@ function crearElementoTarea(tarea) {
 
   const check = /** @type {HTMLInputElement} */ (copia.querySelector('.tarea-check'));
   check.checked = tarea.completada;
+  check.setAttribute('aria-label', tarea.texto);
 
   // textContent para que el texto se muestre tal cual (protección contra XSS)
   const texto = /** @type {HTMLElement} */ (copia.querySelector('.tarea-texto'));
   texto.textContent = tarea.texto;
 
+  const fechaCreacion = new Date(tarea.fechaCreacion);
+  const textoFecha = /** @type {HTMLTimeElement} */ (copia.querySelector('.tarea-fecha'));
+  if (!Number.isNaN(fechaCreacion.getTime())) {
+    textoFecha.textContent = formatearFechaRelativa(tarea.fechaCreacion);
+    textoFecha.dateTime = tarea.fechaCreacion;
+    textoFecha.title = fechaCreacion.toLocaleString('es-ES', {
+      dateStyle: 'full',
+      timeStyle: 'short',
+    });
+    textoFecha.hidden = false;
+  }
+
   const datosPrioridad = PRIORIDADES[tarea.prioridad];
   const etiquetaPrioridad = /** @type {HTMLElement} */ (copia.querySelector('.tarea-prioridad'));
-  etiquetaPrioridad.textContent = datosPrioridad.texto;
   etiquetaPrioridad.classList.add(...datosPrioridad.clases.split(' '));
-  etiquetaPrioridad.setAttribute('aria-label', `Prioridad ${datosPrioridad.texto.toLowerCase()}`);
+
+  // El lector de pantalla lee "Prioridad alta": la palabra "Prioridad" está
+  // oculta a la vista (sr-only). Un aria-label en un <span> no sirve, porque
+  // muchos lectores de pantalla lo ignoran en elementos sin función (rol).
+  const textoOculto = document.createElement('span');
+  textoOculto.className = 'sr-only';
+  textoOculto.textContent = 'Prioridad ';
+  etiquetaPrioridad.replaceChildren(textoOculto, datosPrioridad.texto);
+
+  const botonEditar = /** @type {HTMLButtonElement} */ (copia.querySelector('.tarea-editar'));
+  botonEditar.setAttribute('aria-label', `Editar la tarea "${tarea.texto}"`);
 
   const botonEliminar = /** @type {HTMLButtonElement} */ (copia.querySelector('.tarea-eliminar'));
   botonEliminar.setAttribute('aria-label', `Eliminar la tarea "${tarea.texto}"`);
+
+  return copia;
+}
+
+/**
+ * Crea el formulario de edición de una tarea a partir de su plantilla.
+ * Conserva lo que el usuario llevaba escrito si la lista se vuelve a pintar.
+ * @param {Tarea} tarea - Tarea que se está editando.
+ * @returns {DocumentFragment} Fragmento listo para insertar en la lista.
+ */
+function crearElementoEdicion(tarea) {
+  const copia = /** @type {DocumentFragment} */ (plantillaEdicion.content.cloneNode(true));
+
+  const elemento = /** @type {HTMLElement} */ (copia.querySelector('.tarea'));
+  elemento.dataset.id = tarea.id;
+
+  const idError = `error-edicion-${tarea.id}`;
+  const error = /** @type {HTMLElement} */ (copia.querySelector('.tarea-error-edicion'));
+  error.id = idError;
+
+  const input = /** @type {HTMLInputElement} */ (copia.querySelector('.tarea-input-edicion'));
+  input.value = textoEdicion;
+  input.setAttribute('aria-label', `Nuevo texto de la tarea "${tarea.texto}"`);
+  input.setAttribute('aria-describedby', idError);
 
   return copia;
 }
@@ -408,15 +597,33 @@ function crearElementoTarea(tarea) {
  * @returns {void}
  */
 function renderizarTareas() {
+  // Si la tarea que se editaba ya no existe (por ejemplo, se borró), se sale de la edición
+  if (idTareaEditando !== null && !buscarTarea(idTareaEditando)) {
+    idTareaEditando = null;
+  }
+
   lista.innerHTML = '';
 
   const visibles = obtenerTareasFiltradas();
   visibles.forEach((tarea) => {
-    lista.appendChild(crearElementoTarea(tarea));
+    const elemento = tarea.id === idTareaEditando
+      ? crearElementoEdicion(tarea)
+      : crearElementoTarea(tarea);
+    lista.appendChild(elemento);
   });
 
-  mensajeVacio.textContent = MENSAJES_VACIO[filtroActual];
+  mensajeVacio.textContent = visibles.length === 0 && tareas.length > 0 && hayFiltrosAdicionales()
+    ? 'Ninguna tarea coincide con la búsqueda o el filtro de prioridad.'
+    : MENSAJES_VACIO[filtroActual];
   mensajeVacio.hidden = visibles.length > 0;
+
+  if (enfocarEdicion) {
+    /** @type {HTMLInputElement | null} */
+    const input = lista.querySelector('.tarea-input-edicion');
+    input?.focus();
+    input?.select();
+    enfocarEdicion = false;
+  }
 
   idTareaNueva = null;   // la animación solo se aplica una vez
 }
@@ -436,12 +643,25 @@ function actualizarEstadisticas() {
 }
 
 /**
- * Marca como pulsado (aria-pressed) solo el botón del filtro activo.
+ * Marca como pulsados (aria-pressed) los botones de los filtros activos y
+ * actualiza el número de pendientes de cada prioridad.
  * @returns {void}
  */
 function actualizarBotonesFiltro() {
   for (const [nombre, boton] of Object.entries(botonesFiltro)) {
     boton.setAttribute('aria-pressed', String(nombre === filtroActual));
+  }
+
+  for (const [nombre, boton] of Object.entries(botonesFiltroPrioridad)) {
+    boton.setAttribute('aria-pressed', String(nombre === filtroPrioridad));
+  }
+
+  const pendientes = contarPorPrioridad(tareas);
+  for (const contador of contadoresPrioridad) {
+    const prioridad = contador.dataset.prioridad;
+    if (esPrioridad(prioridad)) {
+      contador.textContent = `(${pendientes[prioridad]})`;
+    }
   }
 }
 
@@ -547,6 +767,124 @@ function cambiarFiltro(nombre) {
 }
 
 
+/**
+ * Cambia el filtro de prioridad y anuncia cuántas tareas se muestran.
+ * Ignora los valores desconocidos.
+ * @param {string} nombre - `'todas'`, `'alta'`, `'media'` o `'baja'`.
+ * @returns {void}
+ */
+function cambiarFiltroPrioridad(nombre) {
+  if (!esFiltroPrioridad(nombre)) return;
+
+  filtroPrioridad = nombre;
+  actualizarPantalla();
+  const cantidad = obtenerTareasFiltradas().length;
+  const descripcion = nombre === 'todas' ? 'todas las prioridades' : `prioridad ${nombre}`;
+  anunciar(`Mostrando ${descripcion}: ${cantidad} ${pluralizar(cantidad, 'tarea', 'tareas')}`);
+}
+
+/**
+ * Filtra la lista mientras el usuario escribe en el buscador. El aviso para
+ * lectores de pantalla se retrasa para no repetirlo en cada tecla.
+ * @param {string} texto - Texto escrito en el buscador.
+ * @returns {void}
+ */
+function buscarTareas(texto) {
+  textoBusqueda = normalizarParaBusqueda(texto);
+  renderizarTareas();
+
+  clearTimeout(temporizadorBusqueda);
+  temporizadorBusqueda = setTimeout(() => {
+    if (textoBusqueda === '') {
+      anunciar('Búsqueda borrada');
+      return;
+    }
+    const cantidad = obtenerTareasFiltradas().length;
+    anunciar(`${cantidad} ${pluralizar(cantidad, 'tarea encontrada', 'tareas encontradas')}`);
+  }, 600);
+}
+
+/**
+ * Pone una tarea en modo edición y lleva el foco al campo de texto.
+ * @param {string} id - Identificador de la tarea.
+ * @returns {void}
+ */
+function empezarEdicion(id) {
+  const tarea = buscarTarea(id);
+  if (!tarea) return;
+
+  idTareaEditando = id;
+  textoEdicion = tarea.texto;
+  enfocarEdicion = true;
+  renderizarTareas();
+}
+
+/**
+ * Devuelve el foco al botón "Editar" de una tarea, si está en pantalla.
+ * @param {string} id - Identificador de la tarea.
+ * @returns {void}
+ */
+function enfocarBotonEditar(id) {
+  /** @type {HTMLButtonElement | null} */
+  const boton = lista.querySelector(`[data-id="${id}"] .tarea-editar`);
+  boton?.focus();
+}
+
+/**
+ * Sale del modo edición sin guardar cambios.
+ * @returns {void}
+ */
+function cancelarEdicion() {
+  const id = idTareaEditando;
+  if (id === null) return;
+
+  idTareaEditando = null;
+  renderizarTareas();
+  enfocarBotonEditar(id);
+  anunciar('Edición cancelada');
+}
+
+/**
+ * Valida el nuevo texto y, si es correcto, lo guarda. Si no lo es, muestra
+ * el error junto al campo de edición sin salir del modo edición.
+ * @param {string} id - Identificador de la tarea.
+ * @param {string} texto - Texto escrito por el usuario.
+ * @returns {void}
+ */
+function guardarEdicion(id, texto) {
+  const tarea = buscarTarea(id);
+  if (!tarea) return;
+
+  const resultado = validarTextoTarea(texto);
+  if (!resultado.valido) {
+    const elemento = lista.querySelector(`[data-id="${id}"]`);
+    const error = /** @type {HTMLElement | null} */ (elemento?.querySelector('.tarea-error-edicion') ?? null);
+    const input = /** @type {HTMLInputElement | null} */ (elemento?.querySelector('.tarea-input-edicion') ?? null);
+    if (error && input) {
+      error.textContent = /** @type {string} */ (resultado.error);
+      error.hidden = false;
+      input.setAttribute('aria-invalid', 'true');
+      input.focus();
+    }
+    anunciar(/** @type {string} */ (resultado.error));
+    return;
+  }
+
+  idTareaEditando = null;
+  if (resultado.valor === tarea.texto) {
+    renderizarTareas();
+    enfocarBotonEditar(id);
+    anunciar('Sin cambios');
+    return;
+  }
+
+  tarea.texto = resultado.valor;
+  guardarYActualizar();
+  enfocarBotonEditar(id);
+  anunciar(`Tarea editada: ${resultado.valor}`);
+}
+
+
 // ===== EVENTOS =====
 
 formulario.addEventListener('submit', (evento) => {
@@ -578,16 +916,59 @@ lista.addEventListener('change', (evento) => {
 
 lista.addEventListener('click', (evento) => {
   const objetivo = /** @type {HTMLElement} */ (evento.target);
-  const boton = objetivo.closest('.tarea-eliminar');
-  if (!boton) return;
+  const elemento = /** @type {HTMLElement | null} */ (objetivo.closest('.tarea'));
+  if (!elemento) return;
+  const id = /** @type {string} */ (elemento.dataset.id);
 
-  const elemento = /** @type {HTMLElement} */ (boton.closest('.tarea'));
-  eliminarTarea(/** @type {string} */ (elemento.dataset.id));
+  if (objetivo.closest('.tarea-eliminar')) {
+    eliminarTarea(id);
+  } else if (objetivo.closest('.tarea-editar')) {
+    empezarEdicion(id);
+  } else if (objetivo.closest('.tarea-cancelar-edicion')) {
+    cancelarEdicion();
+  }
+});
+
+// Guardar la edición (botón "Guardar" o tecla Enter)
+lista.addEventListener('submit', (evento) => {
+  const formEdicion = /** @type {HTMLFormElement} */ (evento.target);
+  if (!formEdicion.matches('.tarea-form-edicion')) return;
+
+  evento.preventDefault();
+  const elemento = /** @type {HTMLElement} */ (formEdicion.closest('.tarea'));
+  const input = /** @type {HTMLInputElement} */ (formEdicion.querySelector('.tarea-input-edicion'));
+  guardarEdicion(/** @type {string} */ (elemento.dataset.id), input.value);
+});
+
+// Recordar lo que se escribe al editar y quitar el error al volver a escribir
+lista.addEventListener('input', (evento) => {
+  const objetivo = /** @type {HTMLInputElement} */ (evento.target);
+  if (!objetivo.matches('.tarea-input-edicion')) return;
+
+  textoEdicion = objetivo.value;
+  objetivo.removeAttribute('aria-invalid');
+  const error = objetivo.form?.querySelector('.tarea-error-edicion');
+  if (error instanceof HTMLElement) error.hidden = true;
+});
+
+// Escape cancela la edición
+lista.addEventListener('keydown', (evento) => {
+  const objetivo = /** @type {HTMLElement} */ (evento.target);
+  if (evento.key === 'Escape' && objetivo.matches('.tarea-input-edicion')) {
+    evento.preventDefault();
+    cancelarEdicion();
+  }
 });
 
 for (const [nombre, boton] of Object.entries(botonesFiltro)) {
   boton.addEventListener('click', () => cambiarFiltro(nombre));
 }
+
+for (const [nombre, boton] of Object.entries(botonesFiltroPrioridad)) {
+  boton.addEventListener('click', () => cambiarFiltroPrioridad(nombre));
+}
+
+buscador.addEventListener('input', () => buscarTareas(buscador.value));
 
 botonBorrarCompletadas.addEventListener('click', borrarCompletadas);
 
