@@ -1,6 +1,6 @@
 # Taskflow
 
-Aplicación web para gestionar tareas: añadir, completar, eliminar, filtrar por estado, asignar prioridades y consultar estadísticas en tiempo real.
+Aplicación web para gestionar tareas: añadir, editar, completar, eliminar, buscar, filtrar por estado y por prioridad, y consultar estadísticas en tiempo real.
 
 **Demo en vivo:** [https://taskflow-alfredo93rh.vercel.app](https://taskflow-alfredo93rh.vercel.app)
 
@@ -10,9 +10,13 @@ Aplicación web para gestionar tareas: añadir, completar, eliminar, filtrar por
 
 - Añadir tareas mediante un formulario, con prioridad alta, media o baja.
 - Tareas ordenadas automáticamente por prioridad.
-- Marcar tareas como completadas (se muestran tachadas) y eliminarlas.
+- Marcar tareas como completadas (se muestran tachadas), volver a dejarlas pendientes y eliminarlas.
+- Editar el texto de una tarea con el botón «Editar» (Enter guarda y Escape cancela).
 - Borrar de una vez todas las tareas completadas, pidiendo confirmación antes.
-- Filtrar por todas, pendientes o completadas.
+- Filtrar por estado (todas, pendientes o completadas) y por prioridad, con el número de tareas pendientes de cada prioridad. Los dos filtros se combinan.
+- Buscar tareas mientras se escribe, sin distinguir mayúsculas ni tildes.
+- Validación del texto (vacío, solo espacios o más de 100 caracteres) con mensajes de error accesibles, al añadir y al editar.
+- Carga robusta de los datos guardados: si alguna tarea está dañada, se descarta solo esa.
 - Panel de estadísticas actualizado en tiempo real.
 - Datos guardados en el navegador con LocalStorage: no se pierden al cerrar la página.
 - Diseño adaptado a móvil y escritorio (responsive, *mobile first*).
@@ -24,7 +28,7 @@ Aplicación web para gestionar tareas: añadir, completar, eliminar, filtrar por
 
 - HTML5 semántico
 - Tailwind CSS v4
-- JavaScript (sin librerías)
+- JavaScript (sin librerías), documentado con JSDoc y comprobado con `// @ts-check`
 - Node.js y npm (para compilar Tailwind)
 - Git y GitHub (control de versiones, ramas y Pull Requests)
 - Vercel (despliegue automático)
@@ -40,6 +44,8 @@ taskflow/
 │   └── input.css       # Entrada de Tailwind: colores, animaciones y estilos base
 ├── css/
 │   └── output.css      # CSS generado por Tailwind (no editar a mano)
+├── docs/
+│   └── ai/             # Documentación del uso de IA en el proyecto
 ├── package.json        # Dependencias y comandos del proyecto
 ├── package-lock.json   # Versiones exactas instaladas
 ├── .gitignore
@@ -101,4 +107,4 @@ La carpeta [`docs/ai`](docs/ai/README.md) documenta cómo se han integrado herra
 
 Alfredo Ramírez Herrero · [alfredo93rh](https://github.com/alfredo93rh)
 
-Proyecto realizado como parte de mi formación en desarrollo web.
+Proyecto realizado como parte de mi formación en desarrollo web.

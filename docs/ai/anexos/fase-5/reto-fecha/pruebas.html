@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Pruebas · formatearFechaRelativa</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; color: #1f2937; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom: 1px solid #e5e7eb; padding: .5rem; text-align: left; }
+    .ok { color: #15803d; font-weight: bold; } .mal { color: #b91c1c; font-weight: bold; }
+    #resumen { font-size: 1.4rem; margin: 1rem 0; }
+    code { background: #f3f4f6; padding: 0 .3rem; border-radius: 4px; }
+  </style>
+  <script src="fecha-relativa.js"></script>
+</head>
+<body>
+  <h1>Pruebas de <code>formatearFechaRelativa</code></h1>
+  <p>Recarga la página (F5) cada vez que guardes <code>fecha-relativa.js</code>.</p>
+  <p id="resumen"></p>
+  <table>
+    <thead><tr><th></th><th>Caso</th><th>Esperado</th><th>Obtenido</th></tr></thead>
+    <tbody id="filas"></tbody>
+  </table>
+  <script>
+    // "Ahora" fijo para que las pruebas den siempre lo mismo: 10/12/2026 a las 12:00 (hora local)
+    const AHORA = new Date(2026, 11, 10, 12, 0, 0);
+    const f = (...partes) => new Date(...partes).toISOString();
+    const casos = [
+      ['Fecha no válida', 'hola', AHORA, ''],
+      ['Hace 30 segundos', f(2026, 11, 10, 11, 59, 30), AHORA, 'hace un momento'],
+      ['Fecha futura (dentro de 5 minutos)', f(2026, 11, 10, 12, 5, 0), AHORA, 'hace un momento'],
+      ['Hace 1 minuto (singular)', f(2026, 11, 10, 11, 59, 0), AHORA, 'hace 1 minuto'],
+      ['Hace 59 minutos', f(2026, 11, 10, 11, 1, 0), AHORA, 'hace 59 minutos'],
+      ['Hace 1 hora (singular)', f(2026, 11, 10, 11, 0, 0), AHORA, 'hace 1 hora'],
+      ['Hace 3 horas', f(2026, 11, 10, 9, 0, 0), AHORA, 'hace 3 horas'],
+      ['Hoy a las 00:05', f(2026, 11, 10, 0, 5, 0), AHORA, 'hace 11 horas'],
+      ['Ayer 23:30 visto hoy a las 00:10', f(2026, 11, 9, 23, 30, 0), new Date(2026, 11, 10, 0, 10, 0), 'hace 40 minutos'],
+      ['Ayer 22:00 visto hoy a las 08:00', f(2026, 11, 9, 22, 0, 0), new Date(2026, 11, 10, 8, 0, 0), 'ayer'],
+      ['Ayer a las 14:00', f(2026, 11, 9, 14, 0, 0), AHORA, 'ayer'],
+      ['Hace 2 días', f(2026, 11, 8, 18, 0, 0), AHORA, 'hace 2 días'],
+      ['Hace 6 días', f(2026, 11, 4, 9, 0, 0), AHORA, 'hace 6 días'],
+      ['Hace 7 días', f(2026, 11, 3, 9, 0, 0), AHORA, 'el 3 de diciembre'],
+      ['1 de enero del mismo año', f(2026, 0, 1, 10, 0, 0), AHORA, 'el 1 de enero'],
+      ['Otro año', f(2025, 11, 2, 10, 0, 0), AHORA, 'el 2 de diciembre de 2025'],
+    ];
+    let correctas = 0;
+    const filas = document.getElementById('filas');
+    for (const [descripcion, fechaISO, ahora, esperado] of casos) {
+      let obtenido;
+      try {
+        obtenido = typeof formatearFechaRelativa === 'function'
+          ? formatearFechaRelativa(fechaISO, ahora)
+          : '(la función no existe)';
+      } catch (error) {
+        obtenido = 'ERROR: ' + error.message;
+      }
+      const bien = obtenido === esperado;
+      if (bien) correctas++;
+      const fila = document.createElement('tr');
+      for (const [texto, clase] of [[bien ? '✓' : '✗', bien ? 'ok' : 'mal'], [descripcion], [JSON.stringify(esperado)], [JSON.stringify(obtenido)]]) {
+        const celda = document.createElement('td');
+        celda.textContent = texto;
+        if (clase) celda.className = clase;
+        fila.appendChild(celda);
+      }
+      filas.appendChild(fila);
+    }
+    const resumen = document.getElementById('resumen');
+    resumen.textContent = `${correctas} de ${casos.length} pruebas correctas`;
+    resumen.className = correctas === casos.length ? 'ok' : 'mal';
+    window.resultado = { correctas, total: casos.length };
+  </script>
+</body>
+</html>
