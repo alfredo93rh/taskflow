@@ -26,7 +26,7 @@ function formatearFechaRelativa(fechaISO, ahora = new Date()) {
   // PASO 1: si la fecha no es válida, devuelve '' (texto vacío).
   // Pista: con una fecha no válida, fecha.getTime() da NaN.
   //        Para comprobarlo: Number.isNaN(fecha.getTime())
-  // ✏️ ESCRIBE AQUÍ
+  // fecha.getTime())
 
 
   // PASO 2 (ya hecho): diferencia en segundos y minutos

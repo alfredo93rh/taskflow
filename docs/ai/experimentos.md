@@ -48,7 +48,51 @@ El foco visible ya estaba resuelto en `src/input.css` (contorno morado con `:foc
 
 ## Problema complejo: con IA y sin IA
 
-_Pendiente: función `formatearFechaRelativa`._
+### El problema
+
+Escribir una función `formatearFechaRelativa(fechaISO, ahora)` que convierta la fecha de creación de una tarea en un texto legible («hace un momento», «hace 5 minutos», «hace 3 horas», «ayer», «hace 4 días», «el 2 de diciembre», «el 2 de diciembre de 2025»). Parece sencillo, pero tiene trampas: singular y plural, fechas futuras, fechas no válidas, otro año y, sobre todo, que «ayer» se cuenta por **días de calendario** y no por bloques de 24 horas.
+
+Se prepararon **16 pruebas automáticas** en una página que se abre en el navegador y marca cada caso en verde o rojo ([`pruebas.html`](anexos/fase-5/reto-fecha/pruebas.html)).
+
+### Sin IA
+
+- **Condiciones:** el autor no es programador. Recibió una **plantilla guiada** ([`fecha-relativa.js`](anexos/fase-5/reto-fecha/fecha-relativa.js)) con la función dividida en 9 pasos: 2 ya resueltos y 7 huecos, cada uno con una pista. Podía consultar documentación (MDN, apuntes), pero ninguna IA; las sugerencias de Copilot se desactivaron en VS Code. Límite: 30 minutos.
+- **Resultado:** **0 de 16 pruebas** tras más de 30 minutos buscando información. Llegó a anotar la idea del primer paso (`fecha.getTime=NaN`), pero no consiguió convertirla en código. La plantilla se conserva tal como quedó.
+
+### Con IA
+
+- **Condiciones:** ChatGPT gratuito sin «Pensar», conversación nueva, un único prompt con la descripción de las reglas (sin plantilla ni pistas). El código se pegó sin modificar en [`fecha-relativa-ia.js`](anexos/fase-5/reto-fecha/fecha-relativa-ia.js).
+- **Resultado:** **16 de 16 pruebas** a la primera, en unos **18 segundos** (8–9 s de respuesta y otros 9 s para copiar el código y recargar la página).
+
+### Revisión del código generado
+
+Además de las 16 pruebas, se comprobó el código en otras situaciones:
+
+| Comprobación extra | Resultado |
+|---|---|
+| Las 16 pruebas en tres zonas horarias (Madrid, Nueva York, Tokio) | 16/16 en las tres |
+| Cambio de hora de primavera y de otoño | Correcto |
+| Llamada sin el parámetro `ahora` | Correcta («hace 5 minutos») |
+| `undefined` como fecha | `""`, correcto |
+| `null` como fecha | **«el 1 de enero de 1970»**: `new Date(null)` es una fecha válida en JavaScript (el origen del tiempo Unix). No estaba en las reglas, pero muestra un caso límite que nadie pidió |
+
+El código es claro y usa `Intl.DateTimeFormat('es-ES')` para el nombre del mes, en lugar de una lista escrita a mano.
+
+### Comparativa
+
+| | Sin IA | Con IA |
+|---|---|---|
+| Tiempo | Más de 30 minutos (sin terminar) | ~18 segundos |
+| Pruebas superadas | 0 de 16 | 16 de 16 |
+| Ayuda recibida | Plantilla con 9 pasos y pistas + documentación | Solo la descripción de las reglas |
+| Comprensión del código | Parcial: se entendió el planteamiento, no la sintaxis | Ninguna garantizada: el código se pegó sin leerlo |
+
+### Conclusiones
+
+1. **Para alguien que no programa a diario, la IA marca la diferencia entre resolver el problema y no resolverlo**, no solo en velocidad.
+2. **Pero resolverlo no es entenderlo.** El código con IA se pegó sin leerlo: si mañana hubiera que cambiar una regla, el autor dependería otra vez de la IA. El riesgo para el aprendizaje es real.
+3. **Las pruebas fueron lo que permitió confiar en el código** sin entenderlo línea a línea. Sin ellas, no habría forma de saber si los 18 segundos habían producido algo correcto. Y aun con 16 pruebas, quedó un caso (`null`) que nadie había previsto.
+4. **El prompt importaba:** describía las reglas con precisión, incluida la trampa de «ayer» por días de calendario. Esa descripción también la escribió alguien que entendía el problema.
 
 ## Ampliaciones de TaskFlow asistidas por IA
 
