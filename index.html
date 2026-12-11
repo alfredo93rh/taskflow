@@ -7,6 +7,7 @@
     <meta name="description" content="Taskflow: gestor de tareas sencillo">
     <title>Taskflow - Gestor de Tareas</title>
     <link rel="stylesheet" href="css/output.css">
+    <script src="js/api/client.js" defer></script>
     <script src="js/app.js" defer></script>
 </head>
 
@@ -23,6 +24,19 @@
     <div class="w-full flex flex-col gap-6 max-w-5xl mx-auto px-4 md:flex-row md:items-start">
 
         <main class="flex-1 flex flex-col gap-6">
+            <!-- Aviso de error de una acción (crear, completar, editar, borrar) -->
+            <div id="aviso-error" hidden
+                class="flex flex-col gap-3 rounded-lg border border-peligro/30 bg-red-50 p-4">
+                <div role="alert">
+                    <p class="font-semibold text-peligro">No se ha podido completar la acción</p>
+                    <p id="aviso-error-texto" class="mt-1 text-red-800"></p>
+                </div>
+                <button type="button" id="aviso-error-cerrar"
+                    class="self-end px-4 py-1.5 rounded-lg border border-peligro/30 bg-superficie text-sm text-peligro transition hover:bg-red-100">
+                    Cerrar
+                </button>
+            </div>
+
             <section class="bg-superficie rounded-lg shadow-md p-4 md:p-6">
                 <h2 class="text-xl font-bold mb-4">Añadir tarea</h2>
                 <form id="form-tarea" class="flex flex-wrap items-center gap-2" novalidate>
@@ -37,8 +51,8 @@
                         <option value="media" selected>Media</option>
                         <option value="baja">Baja</option>
                     </select>
-                    <button type="submit"
-                        class="w-full sm:w-auto px-4 py-2 rounded-lg bg-primario text-white font-semibold transition hover:bg-primario-hover">
+                    <button type="submit" id="boton-anadir"
+                        class="w-full sm:w-auto px-4 py-2 rounded-lg bg-primario text-white font-semibold transition hover:bg-primario-hover disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primario">
                         Añadir
                     </button>
                     <p id="error-tarea" class="w-full text-sm text-peligro" hidden></p>
@@ -91,10 +105,28 @@
 
             <section class="bg-superficie rounded-lg shadow-md p-4 md:p-6">
                 <h2 class="text-xl font-bold mb-4">Mis tareas</h2>
-                <ul id="lista-tareas" class="divide-y divide-borde">
+
+                <!-- Estado de carga: visible mientras se piden las tareas al servidor -->
+                <div id="estado-cargando" role="status" class="flex items-center gap-3 py-4 text-texto-suave">
+                    <span class="size-5 shrink-0 rounded-full border-2 border-borde border-t-primario motion-safe:animate-spin"
+                        aria-hidden="true"></span>
+                    <span>Cargando tareas…</span>
+                </div>
+
+                <!-- Estado de error: no se han podido cargar las tareas -->
+                <div id="estado-error-carga" hidden class="flex flex-col items-start gap-3 py-4">
+                    <p id="estado-error-carga-texto" role="alert" class="text-peligro"></p>
+                    <button type="button" id="boton-reintentar"
+                        class="px-4 py-2 rounded-lg bg-primario text-white font-semibold transition hover:bg-primario-hover">
+                        Reintentar
+                    </button>
+                </div>
+
+                <!-- Estado de éxito: la lista de tareas -->
+                <ul id="lista-tareas" class="divide-y divide-borde" aria-busy="true">
                     <!-- Aquí JavaScript meterá las tareas a partir de la plantilla -->
                 </ul>
-                <p id="mensaje-vacio" class="text-texto-suave">No hay tareas. Añade una nueva tarea.</p>
+                <p id="mensaje-vacio" class="text-texto-suave" hidden>No hay tareas. Añade una nueva tarea.</p>
             </section>
         </main>
 
@@ -120,18 +152,18 @@
     <template id="plantilla-tarea">
         <li class="tarea flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4 transition hover:bg-fondo">
             <label class="tarea-etiqueta flex flex-wrap flex-1 basis-full sm:basis-0 min-w-0 items-center gap-2 cursor-pointer">
-                <input type="checkbox" class="tarea-check peer size-4.5 shrink-0 accent-exito cursor-pointer">
+                <input type="checkbox" class="tarea-check peer size-4.5 shrink-0 accent-exito cursor-pointer disabled:cursor-not-allowed">
                 <span class="tarea-texto min-w-0 flex-1 break-words peer-checked:line-through peer-checked:text-texto-suave">Texto de la tarea</span>
                 <time class="tarea-fecha basis-full text-xs text-texto-suave" hidden></time>
             </label>
             <span class="tarea-prioridad shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold"></span>
             <div class="flex shrink-0 gap-1">
                 <button type="button"
-                    class="tarea-editar px-3 py-2 rounded-lg text-sm text-primario transition hover:bg-primario/10">
+                    class="tarea-editar px-3 py-2 rounded-lg text-sm text-primario transition hover:bg-primario/10 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent">
                     Editar
                 </button>
                 <button type="button"
-                    class="tarea-eliminar px-3 py-2 rounded-lg text-sm text-peligro transition hover:bg-red-100">
+                    class="tarea-eliminar px-3 py-2 rounded-lg text-sm text-peligro transition hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent">
                     Eliminar
                 </button>
             </div>
@@ -144,11 +176,11 @@
                 <input type="text" class="tarea-input-edicion flex-1 basis-full sm:basis-0 min-w-0 px-4 py-2 rounded-lg border border-borde bg-fondo transition focus:outline-none focus:border-primario focus:ring-3 focus:ring-primario/20 focus:bg-superficie"
                     maxlength="100" autocomplete="off" required>
                 <button type="submit"
-                    class="px-4 py-2 rounded-lg bg-primario text-white text-sm font-semibold transition hover:bg-primario-hover">
+                    class="tarea-guardar-edicion px-4 py-2 rounded-lg bg-primario text-white text-sm font-semibold transition hover:bg-primario-hover disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primario">
                     Guardar
                 </button>
                 <button type="button"
-                    class="tarea-cancelar-edicion px-4 py-2 rounded-lg border border-borde text-sm transition hover:border-primario hover:text-primario">
+                    class="tarea-cancelar-edicion px-4 py-2 rounded-lg border border-borde text-sm transition hover:border-primario hover:text-primario disabled:opacity-50 disabled:cursor-not-allowed">
                     Cancelar
                 </button>
                 <p class="tarea-error-edicion w-full text-sm text-peligro" hidden></p>

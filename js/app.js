@@ -2,6 +2,10 @@
 // =====================================================
 // TASKFLOW - Lógica de la aplicación
 // =====================================================
+//
+// Las tareas viven en el servidor (API REST de server/). Este archivo no hace
+// peticiones HTTP directamente: usa apiTareas, definido en js/api/client.js,
+// que se carga antes que este archivo.
 
 // ===== TIPOS (solo documentación JSDoc) =====
 
@@ -40,9 +44,6 @@
 
 
 // ===== CONFIGURACIÓN =====
-
-// Nombre con el que se guardan las tareas en el navegador
-const CLAVE_STORAGE = 'taskflow-tareas';
 
 // Longitud máxima del texto de una tarea (igual que el maxlength del HTML)
 const LONGITUD_MAXIMA = 100;
@@ -96,12 +97,28 @@ const contadoresPrioridad = /** @type {NodeListOf<HTMLElement>} */ (document.que
 const buscador = /** @type {HTMLInputElement} */ (document.getElementById('buscar-tarea'));
 const plantillaEdicion = /** @type {HTMLTemplateElement} */ (document.getElementById('plantilla-edicion'));
 const botonBorrarCompletadas = /** @type {HTMLButtonElement} */ (document.getElementById('borrar-completadas'));
+const botonAnadir = /** @type {HTMLButtonElement} */ (document.getElementById('boton-anadir'));
+
+// Estados de red de la lista: cargando, error y aviso de error de una acción
+const estadoCargando = /** @type {HTMLElement} */ (document.getElementById('estado-cargando'));
+const estadoErrorCarga = /** @type {HTMLElement} */ (document.getElementById('estado-error-carga'));
+const estadoErrorCargaTexto = /** @type {HTMLElement} */ (document.getElementById('estado-error-carga-texto'));
+const botonReintentar = /** @type {HTMLButtonElement} */ (document.getElementById('boton-reintentar'));
+const avisoError = /** @type {HTMLElement} */ (document.getElementById('aviso-error'));
+const avisoErrorTexto = /** @type {HTMLElement} */ (document.getElementById('aviso-error-texto'));
+const avisoErrorCerrar = /** @type {HTMLButtonElement} */ (document.getElementById('aviso-error-cerrar'));
 
 
 // ===== ESTADO DE LA APLICACIÓN =====
 
 /** @type {Tarea[]} */
-let tareas = cargarTareas();   // lista de todas las tareas
+let tareas = [];               // copia local de las tareas del servidor
+/** @type {'cargando' | 'listo' | 'error'} */
+let estadoCarga = 'cargando';  // estado de la petición inicial de tareas
+/** @type {Set<string>} */
+const idsOcupados = new Set(); // tareas con una petición en curso
+let creandoTarea = false;      // hay un POST en curso
+let borrandoCompletadas = false; // hay un DELETE en bloque en curso
 /** @type {Filtro} */
 let filtroActual = 'todas';    // filtro seleccionado
 /** @type {FiltroPrioridad} */
@@ -148,7 +165,7 @@ function esFiltroPrioridad(valor) {
 
 /**
  * Devuelve la prioridad recibida si es válida, o `'media'` si no lo es.
- * @param {unknown} valor - Prioridad recibida (del formulario o de datos guardados).
+ * @param {unknown} valor - Prioridad recibida del formulario.
  * @returns {Prioridad} Una prioridad válida.
  */
 function normalizarPrioridad(valor) {
@@ -180,113 +197,7 @@ function validarTextoTarea(texto) {
   return { valido: true, error: null, valor };
 }
 
-/**
- * Comprueba si un dato leído del almacenamiento tiene forma de tarea válida.
- * @param {any} dato - Elemento leído de LocalStorage.
- * @returns {boolean} `true` si se puede usar como tarea.
- */
-function esTareaGuardadaValida(dato) {
-  return (
-    typeof dato === 'object' &&
-    dato !== null &&
-    typeof dato.id === 'string' &&
-    dato.id !== '' &&
-    typeof dato.texto === 'string' &&
-    dato.texto.trim() !== '' &&
-    typeof dato.completada === 'boolean'
-  );
-}
-
-
-// ===== PERSISTENCIA (LocalStorage) =====
-
-/**
- * Lee las tareas guardadas en el navegador.
- * Descarta solo las tareas dañadas (sin perder las demás) y pone la
- * prioridad "media" a las que no tienen una prioridad válida.
- * @returns {Tarea[]} Lista de tareas lista para usar (vacía si no hay datos).
- */
-function cargarTareas() {
-  try {
-    const datos = localStorage.getItem(CLAVE_STORAGE);
-    const guardadas = datos ? JSON.parse(datos) : [];
-
-    if (!Array.isArray(guardadas)) {
-      console.warn('Los datos guardados no son una lista de tareas: se ignoran.');
-      return [];
-    }
-
-    const validas = guardadas.filter(esTareaGuardadaValida);
-    if (validas.length < guardadas.length) {
-      console.warn(`Se han descartado ${guardadas.length - validas.length} tareas dañadas.`);
-    }
-
-    // Las tareas creadas antes de existir las prioridades no tienen prioridad:
-    // les ponemos "media" para que todo siga funcionando.
-    return validas.map((tarea) => ({
-      ...tarea,
-      prioridad: normalizarPrioridad(tarea.prioridad),
-    }));
-  } catch (error) {
-    console.error('No se pudieron cargar las tareas:', error);
-    return [];
-  }
-}
-
-/**
- * Guarda la lista completa de tareas en el navegador.
- * Si el navegador no lo permite (por ejemplo, almacenamiento lleno), lo
- * registra en la consola sin interrumpir la aplicación.
- * @returns {void}
- */
-function guardarTareas() {
-  try {
-    localStorage.setItem(CLAVE_STORAGE, JSON.stringify(tareas));
-  } catch (error) {
-    console.error('No se pudieron guardar las tareas:', error);
-  }
-}
-
-/**
- * Guarda las tareas y vuelve a pintar la pantalla. Se usa después de
- * cualquier cambio en la lista.
- * @returns {void}
- */
-function guardarYActualizar() {
-  guardarTareas();
-  actualizarPantalla();
-}
-
-
 // ===== MODELO DE DATOS =====
-
-/**
- * Genera un identificador único con Web Crypto, cuando está disponible,
- * o mediante la hora actual y un número aleatorio como alternativa.
- * @returns {string} Identificador de la tarea.
- */
-function generarId() {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
-  }
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-}
-
-/**
- * Crea una tarea nueva, pendiente, con la fecha actual.
- * @param {string} texto - Texto ya validado.
- * @param {Prioridad} prioridad - Prioridad de la tarea.
- * @returns {Tarea} La tarea creada.
- */
-function crearTarea(texto, prioridad) {
-  return {
-    id: generarId(),
-    texto: texto,
-    completada: false,
-    prioridad: prioridad,
-    fechaCreacion: new Date().toISOString(),
-  };
-}
 
 /**
  * Busca una tarea por su identificador.
@@ -303,6 +214,120 @@ function buscarTarea(id) {
  */
 function contarCompletadas() {
   return tareas.filter((tarea) => tarea.completada).length;
+}
+
+
+// ===== COMUNICACIÓN CON EL SERVIDOR =====
+
+/**
+ * Devuelve el mensaje que verá el usuario para un error. Los ErrorApi ya
+ * traen un mensaje pensado para el usuario; cualquier otro error es un fallo
+ * de programación, así que se registra en la consola.
+ * @param {unknown} error - Error capturado.
+ * @returns {string} Mensaje para el usuario.
+ */
+function mensajeDeError(error) {
+  if (error instanceof ErrorApi) {
+    return error.message;
+  }
+  console.error(error);
+  return 'Ha ocurrido un error inesperado. Recarga la página e inténtalo de nuevo.';
+}
+
+/**
+ * Pide las tareas al servidor y gestiona los tres estados de la lista:
+ * cargando → listo (éxito) o cargando → error.
+ * @returns {Promise<void>}
+ */
+async function cargarTareas() {
+  estadoCarga = 'cargando';
+  actualizarPantalla();
+
+  try {
+    tareas = await apiTareas.obtenerTodas();
+    estadoCarga = 'listo';
+    anunciar(`Tareas cargadas: ${tareas.length} ${pluralizar(tareas.length, 'tarea', 'tareas')}`);
+  } catch (error) {
+    tareas = [];
+    estadoCarga = 'error';
+    estadoErrorCargaTexto.textContent = mensajeDeError(error);
+  }
+
+  actualizarPantalla();
+}
+
+/**
+ * Muestra el aviso de error de una acción (crear, completar, editar o borrar).
+ * Si el servidor dice que la tarea ya no existe (404), vuelve a cargar la
+ * lista para ponerse al día.
+ * @param {unknown} error - Error capturado.
+ * @returns {void}
+ */
+function mostrarErrorAccion(error) {
+  avisoError.hidden = false;
+  // El texto se escribe después de mostrar el aviso para que el lector de
+  // pantalla lo lea (role="alert")
+  avisoErrorTexto.textContent = mensajeDeError(error);
+
+  if (error instanceof ErrorApi && error.estado === 404) {
+    cargarTareas();
+  }
+}
+
+/**
+ * Oculta el aviso de error de las acciones.
+ * @returns {void}
+ */
+function ocultarAvisoError() {
+  avisoError.hidden = true;
+  avisoErrorTexto.textContent = '';
+}
+
+/**
+ * Sustituye en la lista local una tarea por la versión que devuelve el servidor.
+ * @param {Tarea} actualizada - Tarea tal como la devuelve la API.
+ * @returns {void}
+ */
+function reemplazarTarea(actualizada) {
+  tareas = tareas.map((tarea) => (tarea.id === actualizada.id ? actualizada : tarea));
+}
+
+/**
+ * Marca una tarea como "ocupada" mientras su petición viaja al servidor:
+ * desactiva sus controles para evitar dobles clics y la atenúa.
+ * @param {HTMLElement} elemento - Elemento `.tarea` de la lista.
+ * @param {boolean} ocupada - `true` al empezar la petición, `false` al terminar.
+ * @returns {void}
+ */
+function aplicarEstadoOcupado(elemento, ocupada) {
+  elemento.setAttribute('aria-busy', String(ocupada));
+  elemento.classList.toggle('opacity-60', ocupada);
+  for (const control of elemento.querySelectorAll('input, button')) {
+    /** @type {HTMLInputElement | HTMLButtonElement} */ (control).disabled = ocupada;
+  }
+  const botonGuardar = elemento.querySelector('.tarea-guardar-edicion');
+  if (botonGuardar) {
+    botonGuardar.textContent = ocupada ? 'Guardando…' : 'Guardar';
+  }
+}
+
+/**
+ * Aplica el estado ocupado a una tarea que ya está pintada en la lista.
+ * @param {string} id - Identificador de la tarea.
+ * @param {boolean} ocupada - Si está ocupada o no.
+ * @returns {void}
+ */
+function marcarTareaOcupada(id, ocupada) {
+  if (ocupada) {
+    idsOcupados.add(id);
+  } else {
+    idsOcupados.delete(id);
+  }
+  /** @type {HTMLElement | null} */
+  const elemento = lista.querySelector(`[data-id="${id}"]`);
+  if (elemento) {
+    aplicarEstadoOcupado(elemento, ocupada);
+  }
 }
 
 
@@ -564,6 +589,10 @@ function crearElementoTarea(tarea) {
   const botonEliminar = /** @type {HTMLButtonElement} */ (copia.querySelector('.tarea-eliminar'));
   botonEliminar.setAttribute('aria-label', `Eliminar la tarea "${tarea.texto}"`);
 
+  if (idsOcupados.has(tarea.id)) {
+    aplicarEstadoOcupado(elemento, true);
+  }
+
   return copia;
 }
 
@@ -604,6 +633,16 @@ function renderizarTareas() {
 
   lista.innerHTML = '';
 
+  // Estados de red: solo uno de los tres bloques es visible a la vez
+  estadoCargando.hidden = estadoCarga !== 'cargando';
+  estadoErrorCarga.hidden = estadoCarga !== 'error';
+  lista.setAttribute('aria-busy', String(estadoCarga === 'cargando'));
+
+  if (estadoCarga !== 'listo') {
+    mensajeVacio.hidden = true;
+    return;
+  }
+
   const visibles = obtenerTareasFiltradas();
   visibles.forEach((tarea) => {
     const elemento = tarea.id === idTareaEditando
@@ -630,16 +669,31 @@ function renderizarTareas() {
 
 /**
  * Actualiza los contadores y activa o desactiva el botón "Borrar completadas".
+ * Mientras se cargan las tareas, o si la carga ha fallado, muestra "–".
  * @returns {void}
  */
 function actualizarEstadisticas() {
   const total = tareas.length;
   const completadas = contarCompletadas();
+  // Sin datos del servidor no sabemos cuántas hay: "0" sería engañoso
+  const sinDatos = estadoCarga !== 'listo';
 
-  statTotal.textContent = String(total);
-  statPendientes.textContent = String(total - completadas);
-  statCompletadas.textContent = String(completadas);
-  botonBorrarCompletadas.disabled = completadas === 0;
+  statTotal.textContent = sinDatos ? '–' : String(total);
+  statPendientes.textContent = sinDatos ? '–' : String(total - completadas);
+  statCompletadas.textContent = sinDatos ? '–' : String(completadas);
+  botonBorrarCompletadas.disabled = completadas === 0 || estadoCarga !== 'listo' || borrandoCompletadas;
+  botonBorrarCompletadas.textContent = borrandoCompletadas ? 'Borrando…' : 'Borrar completadas';
+}
+
+/**
+ * Activa o desactiva el botón "Añadir" según el estado de la red.
+ * No se puede añadir mientras se cargan las tareas, si la carga ha fallado
+ * o mientras ya se está creando otra tarea.
+ * @returns {void}
+ */
+function actualizarFormulario() {
+  botonAnadir.disabled = estadoCarga !== 'listo' || creandoTarea;
+  botonAnadir.textContent = creandoTarea ? 'Añadiendo…' : 'Añadir';
 }
 
 /**
@@ -660,7 +714,7 @@ function actualizarBotonesFiltro() {
   for (const contador of contadoresPrioridad) {
     const prioridad = contador.dataset.prioridad;
     if (esPrioridad(prioridad)) {
-      contador.textContent = `(${pendientes[prioridad]})`;
+      contador.textContent = estadoCarga === 'listo' ? `(${pendientes[prioridad]})` : '';
     }
   }
 }
@@ -673,37 +727,67 @@ function actualizarPantalla() {
   renderizarTareas();
   actualizarEstadisticas();
   actualizarBotonesFiltro();
+  actualizarFormulario();
 }
 
 
 // ===== ACCIONES =====
 
 /**
- * Añade una tarea al principio de la lista y la anuncia.
+ * Crea una tarea en el servidor y, cuando el servidor la confirma, la añade
+ * al principio de la lista. Si falla, el texto escrito no se pierde.
  * @param {string} texto - Texto ya validado.
  * @param {Prioridad} prioridad - Prioridad de la tarea.
- * @returns {void}
+ * @returns {Promise<void>}
  */
-function anadirTarea(texto, prioridad) {
-  const nueva = crearTarea(texto, prioridad);
-  tareas.unshift(nueva);
-  idTareaNueva = nueva.id;
-  guardarYActualizar();
-  anunciar(`Tarea añadida: ${texto}, prioridad ${PRIORIDADES[prioridad].texto.toLowerCase()}`);
+async function anadirTarea(texto, prioridad) {
+  creandoTarea = true;
+  actualizarFormulario();
+
+  try {
+    const nueva = await apiTareas.crear({ texto, prioridad });
+    tareas.unshift(nueva);
+    idTareaNueva = nueva.id;
+    ocultarAvisoError();
+    formulario.reset();   // vacía la caja y vuelve a poner la prioridad "Media"
+    actualizarPantalla();
+    anunciar(`Tarea añadida: ${nueva.texto}, prioridad ${PRIORIDADES[nueva.prioridad].texto.toLowerCase()}`);
+  } catch (error) {
+    // 400: el servidor rechaza los datos → el error va junto al campo de texto
+    if (error instanceof ErrorApi && error.estado === 400) {
+      mostrarErrorTarea(error.message);
+    } else {
+      mostrarErrorAccion(error);
+    }
+  } finally {
+    creandoTarea = false;
+    actualizarFormulario();
+    inputTarea.focus();
+  }
 }
 
 /**
- * Cambia una tarea entre pendiente y completada.
+ * Cambia una tarea entre pendiente y completada en el servidor.
  * @param {string} id - Identificador de la tarea.
- * @returns {void}
+ * @returns {Promise<void>}
  */
-function alternarTarea(id) {
+async function alternarTarea(id) {
   const tarea = buscarTarea(id);
-  if (!tarea) return;
+  if (!tarea || idsOcupados.has(id)) return;
 
-  tarea.completada = !tarea.completada;
-  guardarYActualizar();
-  anunciar(`${tarea.texto}: ${tarea.completada ? 'completada' : 'pendiente'}`);
+  marcarTareaOcupada(id, true);
+  try {
+    const actualizada = await apiTareas.actualizar(id, { completada: !tarea.completada });
+    reemplazarTarea(actualizada);
+    ocultarAvisoError();
+    anunciar(`${actualizada.texto}: ${actualizada.completada ? 'completada' : 'pendiente'}`);
+  } catch (error) {
+    mostrarErrorAccion(error);
+  } finally {
+    idsOcupados.delete(id);
+    // Si ha fallado, al repintar la casilla vuelve a su estado real
+    actualizarPantalla();
+  }
 
   /** @type {HTMLInputElement | null} */
   const check = lista.querySelector(`[data-id="${id}"] .tarea-check`);
@@ -711,27 +795,45 @@ function alternarTarea(id) {
 }
 
 /**
- * Elimina una tarea y devuelve el foco al campo de texto.
+ * Elimina una tarea en el servidor y, si va bien, la quita de la lista.
  * @param {string} id - Identificador de la tarea.
- * @returns {void}
+ * @returns {Promise<void>}
  */
-function eliminarTarea(id) {
+async function eliminarTarea(id) {
   const tarea = buscarTarea(id);
-  if (!tarea) return;
+  if (!tarea || idsOcupados.has(id)) return;
 
-  tareas = tareas.filter((t) => t.id !== id);
-  guardarYActualizar();
-  anunciar(`Tarea eliminada: ${tarea.texto}`);
-  inputTarea.focus();
+  marcarTareaOcupada(id, true);
+  let eliminada = false;
+  try {
+    await apiTareas.eliminar(id);
+    tareas = tareas.filter((t) => t.id !== id);
+    eliminada = true;
+    ocultarAvisoError();
+    anunciar(`Tarea eliminada: ${tarea.texto}`);
+  } catch (error) {
+    mostrarErrorAccion(error);
+  } finally {
+    idsOcupados.delete(id);
+    actualizarPantalla();
+  }
+
+  if (eliminada) {
+    inputTarea.focus();
+  } else {
+    /** @type {HTMLButtonElement | null} */
+    const boton = lista.querySelector(`[data-id="${id}"] .tarea-eliminar`);
+    boton?.focus();
+  }
 }
 
 /**
  * Elimina todas las tareas completadas, después de pedir confirmación.
- * @returns {void}
+ * @returns {Promise<void>}
  */
-function borrarCompletadas() {
+async function borrarCompletadas() {
   const cantidad = contarCompletadas();
-  if (cantidad === 0) return;
+  if (cantidad === 0 || borrandoCompletadas) return;
 
   const mensaje = `¿Seguro que quieres borrar ${pluralizar(
     cantidad,
@@ -740,15 +842,25 @@ function borrarCompletadas() {
   )}?`;
   if (!confirm(mensaje)) return;
 
-  tareas = tareas.filter((tarea) => !tarea.completada);
-  guardarYActualizar();
-  anunciar(
-    pluralizar(
-      cantidad,
-      'Se ha borrado 1 tarea completada',
-      `Se han borrado ${cantidad} tareas completadas`
-    )
-  );
+  borrandoCompletadas = true;
+  actualizarEstadisticas();
+  try {
+    const eliminadas = await apiTareas.eliminarCompletadas();
+    tareas = tareas.filter((tarea) => !tarea.completada);
+    ocultarAvisoError();
+    anunciar(
+      pluralizar(
+        eliminadas,
+        'Se ha borrado 1 tarea completada',
+        `Se han borrado ${eliminadas} tareas completadas`
+      )
+    );
+  } catch (error) {
+    mostrarErrorAccion(error);
+  } finally {
+    borrandoCompletadas = false;
+    actualizarPantalla();
+  }
 }
 
 /**
@@ -845,43 +957,68 @@ function cancelarEdicion() {
 }
 
 /**
- * Valida el nuevo texto y, si es correcto, lo guarda. Si no lo es, muestra
- * el error junto al campo de edición sin salir del modo edición.
+ * Muestra un error junto al campo de edición de una tarea.
  * @param {string} id - Identificador de la tarea.
- * @param {string} texto - Texto escrito por el usuario.
+ * @param {string} mensaje - Error que verá el usuario.
  * @returns {void}
  */
-function guardarEdicion(id, texto) {
+function mostrarErrorEdicion(id, mensaje) {
+  const elemento = lista.querySelector(`[data-id="${id}"]`);
+  const error = /** @type {HTMLElement | null} */ (elemento?.querySelector('.tarea-error-edicion') ?? null);
+  const input = /** @type {HTMLInputElement | null} */ (elemento?.querySelector('.tarea-input-edicion') ?? null);
+  if (error && input) {
+    error.textContent = mensaje;
+    error.hidden = false;
+    input.setAttribute('aria-invalid', 'true');
+    input.focus();
+  }
+  anunciar(mensaje);
+}
+
+/**
+ * Valida el nuevo texto y, si es correcto, lo guarda en el servidor. Si no lo
+ * es (o el servidor lo rechaza), muestra el error junto al campo de edición
+ * sin salir del modo edición.
+ * @param {string} id - Identificador de la tarea.
+ * @param {string} texto - Texto escrito por el usuario.
+ * @returns {Promise<void>}
+ */
+async function guardarEdicion(id, texto) {
   const tarea = buscarTarea(id);
-  if (!tarea) return;
+  if (!tarea || idsOcupados.has(id)) return;
 
   const resultado = validarTextoTarea(texto);
   if (!resultado.valido) {
-    const elemento = lista.querySelector(`[data-id="${id}"]`);
-    const error = /** @type {HTMLElement | null} */ (elemento?.querySelector('.tarea-error-edicion') ?? null);
-    const input = /** @type {HTMLInputElement | null} */ (elemento?.querySelector('.tarea-input-edicion') ?? null);
-    if (error && input) {
-      error.textContent = /** @type {string} */ (resultado.error);
-      error.hidden = false;
-      input.setAttribute('aria-invalid', 'true');
-      input.focus();
-    }
-    anunciar(/** @type {string} */ (resultado.error));
+    mostrarErrorEdicion(id, /** @type {string} */ (resultado.error));
     return;
   }
 
-  idTareaEditando = null;
   if (resultado.valor === tarea.texto) {
+    idTareaEditando = null;
     renderizarTareas();
     enfocarBotonEditar(id);
     anunciar('Sin cambios');
     return;
   }
 
-  tarea.texto = resultado.valor;
-  guardarYActualizar();
-  enfocarBotonEditar(id);
-  anunciar(`Tarea editada: ${resultado.valor}`);
+  marcarTareaOcupada(id, true);
+  try {
+    const actualizada = await apiTareas.actualizar(id, { texto: resultado.valor });
+    reemplazarTarea(actualizada);
+    idTareaEditando = null;
+    ocultarAvisoError();
+    idsOcupados.delete(id);
+    actualizarPantalla();
+    enfocarBotonEditar(id);
+    anunciar(`Tarea editada: ${actualizada.texto}`);
+  } catch (error) {
+    marcarTareaOcupada(id, false);
+    if (error instanceof ErrorApi && error.estado === 400) {
+      mostrarErrorEdicion(id, error.message);
+    } else {
+      mostrarErrorAccion(error);
+    }
+  }
 }
 
 
@@ -897,10 +1034,10 @@ formulario.addEventListener('submit', (evento) => {
     return;
   }
 
+  if (estadoCarga !== 'listo' || creandoTarea) return;
+
   limpiarErrorTarea();
   anadirTarea(resultado.valor, normalizarPrioridad(selectPrioridad.value));
-  formulario.reset();   // vacía la caja y vuelve a poner la prioridad "Media"
-  inputTarea.focus();
 });
 
 // El error desaparece en cuanto el usuario vuelve a escribir
@@ -972,6 +1109,14 @@ buscador.addEventListener('input', () => buscarTareas(buscador.value));
 
 botonBorrarCompletadas.addEventListener('click', borrarCompletadas);
 
+botonReintentar.addEventListener('click', cargarTareas);
+
+avisoErrorCerrar.addEventListener('click', () => {
+  ocultarAvisoError();
+  inputTarea.focus();
+});
+
 
 // ===== ARRANQUE =====
-actualizarPantalla();
+// Pide las tareas al servidor (muestra "Cargando tareas…" mientras tanto)
+cargarTareas();
