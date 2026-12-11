@@ -8,6 +8,7 @@
 const config = require('./config/env');
 const express = require('express');
 const cors = require('cors');
+const taskRoutes = require('./routes/task.routes');
 
 const app = express();
 
@@ -19,6 +20,9 @@ app.use(express.json()); // Parsea los cuerpos JSON y los deja en req.body
 app.get('/api/v1/health', (req, res) => {
   res.status(200).json({ estado: 'ok' });
 });
+
+// Rutas de la API, montadas bajo un prefijo versionado
+app.use('/api/v1/tasks', taskRoutes);
 
 app.listen(config.port, () => {
   console.log(`Servidor de TaskFlow escuchando en http://localhost:${config.port}`);
