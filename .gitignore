@@ -2,3 +2,6 @@ node_modules/
 
 # Memoria personal del primer proyecto (no se sube al repositorio)
 memoria/
+
+# Variables de entorno (configuración local y secretos; sí se sube .env.example)
+.env
