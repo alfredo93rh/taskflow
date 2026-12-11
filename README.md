@@ -124,6 +124,7 @@ taskflow/
 ├── docs/
 │   ├── ai/                     # Documentación del uso de IA en el proyecto
 │   ├── postman/                # Colección de Postman con las pruebas de la API
+│   ├── backend/capturas/       # Capturas de las pruebas y de los estados de la interfaz
 │   └── backend-api.md          # Axios, Postman, Sentry y Swagger: qué son y para qué se usan
 ├── jsconfig.json               # Permite a VS Code comprobar tipos entre los archivos de js/
 ├── package.json                # Dependencias del frontend (Tailwind)
@@ -166,7 +167,11 @@ Y arranca el servidor en modo desarrollo (se reinicia solo al guardar cambios):
 npm run dev
 ```
 
-Verás `Servidor de TaskFlow escuchando en http://localhost:3000`. Deja esa terminal abierta. Para comprobar que funciona, abre [http://localhost:3000/api/v1/health](http://localhost:3000/api/v1/health): debe responder `{"estado":"ok"}`.
+Verás `Servidor de TaskFlow escuchando en http://localhost:3000`. Deja esa terminal abierta.
+
+![Servidor arrancado con nodemon y escuchando en el puerto 3000](docs/backend/capturas/01-servidor-arrancado.png)
+
+Para comprobar que funciona, abre [http://localhost:3000/api/v1/health](http://localhost:3000/api/v1/health): debe responder `{"estado":"ok"}`.
 
 | Script | Qué hace |
 |---|---|
@@ -196,6 +201,8 @@ Siguiendo la metodología [12-Factor App](https://12factor.net/es/config), la co
 | `PORT` | Sí | `3000` | Puerto en el que escucha el servidor |
 
 `server/src/config/env.js` comprueba las variables **antes** de arrancar. Si falta `PORT`, lanza `El puerto no está definido` y el servidor se niega a arrancar (*fail fast*). Si no es un número entero entre 1 y 65535, también. El resto del código nunca lee `process.env`: importa un objeto `config` ya validado y congelado con `Object.freeze`.
+
+![Sin el archivo .env, el servidor se niega a arrancar con el error "El puerto no está definido"](docs/backend/capturas/02-error-sin-puerto.png)
 
 ## API REST
 
@@ -333,6 +340,8 @@ Orden de la cadena en `server/src/index.js`:
 [POST] /api/v1/tasks - Estado: 201 (1.84ms)
 ```
 
+![Salida del logger en la terminal tras ejecutar la colección de Postman: una línea por petición con método, URL, código y duración](docs/backend/capturas/06-terminal-logger.png)
+
 Al entrar la petición guarda el instante con `performance.now()` y se suscribe al evento `finish` del *stream* de respuesta nativo de Node. Ese evento se emite cuando la respuesta ya se ha enviado, así que en ese momento se conoce el código de estado final y la duración real. Después llama a `next()` para no bloquear la cadena.
 
 ### CORS
@@ -430,6 +439,18 @@ Las actualizaciones son **pesimistas**: la interfaz cambia solo cuando el servid
 
 Para ver los estados de carga con calma: herramientas de desarrollador (F12) → pestaña *Network* → limitar la velocidad a "3G" y recargar. Para ver el estado de error: parar el servidor con `Ctrl+C` y recargar.
 
+**Cargando.** Red limitada a 3G: la petición `fetch` a `/tasks` (lanzada desde `client.js`) sigue pendiente, la lista muestra el indicador y las estadísticas "–".
+
+![Estado de carga: indicador "Cargando tareas…" mientras la petición fetch aparece como pendiente en las herramientas de desarrollador](docs/backend/capturas/07-ui-cargando.png)
+
+**Éxito.** Las tareas llegan del servidor y se pintan con sus prioridades y estados.
+
+![Estado de éxito: lista con cuatro tareas de distintas prioridades, una completada, y estadísticas actualizadas](docs/backend/capturas/08-ui-exito.png)
+
+**Error.** Con el servidor parado, la interfaz lo explica y ofrece reintentar.
+
+![Estado de error: mensaje "No se puede conectar con el servidor" y botón Reintentar](docs/backend/capturas/09-ui-error-carga.png)
+
 ## Pruebas
 
 La carpeta [`docs/postman`](docs/postman/) contiene una colección de Postman con **25 peticiones y 57 tests automáticos**, organizada en tres carpetas:
@@ -439,6 +460,22 @@ La carpeta [`docs/postman`](docs/postman/) contiene una colección de Postman co
 3. **Recursos y rutas inexistentes (404)**: GET, PATCH y DELETE de una tarea que no existe, y una ruta mal escrita.
 
 Para ejecutarla: con el servidor arrancado, importar `docs/postman/TaskFlow-API.postman_collection.json` en Postman y pulsar **Run collection**. Debe ejecutarse completa y en orden, porque el flujo principal crea las tareas que usan las demás peticiones.
+
+Resultado de la ejecución completa: 57 tests superados y ningún fallo.
+
+![Resumen del Collection Runner de Postman: 57 tests, 57 superados, 0 fallidos](docs/backend/capturas/03-postman-resumen.png)
+
+### ¿Qué ocurre si se manda un POST sin texto?
+
+El controlador detiene la petición antes de llegar al servicio y responde **400 Bad Request** explicando qué falta. La terminal registra `[POST] /api/v1/tasks - Estado: 400`.
+
+![POST sin el campo texto: Postman muestra 400 Bad Request y el mensaje de error; la terminal registra la petición](docs/backend/capturas/04-postman-post-sin-texto.png)
+
+### ¿Qué responde el servidor a un DELETE de una tarea que no existe?
+
+El servicio lanza `Error('NOT_FOUND')` y el manejador global lo traduce a **404 Not Found** con un mensaje en JSON, sin detalles internos.
+
+![DELETE de una tarea inexistente: Postman muestra 404 Not Found con el mensaje "La tarea no existe."](docs/backend/capturas/05-postman-delete-inexistente.png)
 
 ## Despliegue
 
